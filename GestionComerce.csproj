@@ -68,6 +68,10 @@
     <Compile Include="Client.cs" />
     <Compile Include="Credit.cs" />
     <Compile Include="DatabaseSetup.cs" />
+    <Compile Include="DBHelper.cs" />
+    <Compile Include="ExpenseCategories.cs" />
+    <Compile Include="Expenses.cs" />
+    <Compile Include="ExpensePayment.cs" />
     <Compile Include="Facture.cs" />
     <Compile Include="FactureEnregistrees.cs" />
     <Compile Include="FactureSettings.cs" />
@@ -104,12 +108,25 @@
     <Compile Include="Main\Comptabilite\CMainCo.xaml.cs">
       <DependentUpon>CMainCo.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Main\Comptabilite\Expenses\AddCategoryWindow.xaml.cs">
+      <DependentUpon>AddCategoryWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Comptabilite\Expenses\AddRecurrenceWindow.xaml.cs">
+      <DependentUpon>AddRecurrenceWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Comptabilite\Expenses\EditExpenseWindow.xaml.cs">
+      <DependentUpon>EditExpenseWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Comptabilite\Expenses\Expenses.xaml.cs">
+      <DependentUpon>Expenses.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Main\Comptabilite\GestionEmployes\GestionEmployes.xaml.cs">
       <DependentUpon>GestionEmployes.xaml</DependentUpon>
     </Compile>
     <Compile Include="Main\Comptabilite\Graphes\CGraphe.xaml.cs">
       <DependentUpon>CGraphe.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Main\Comptabilite\Rapport\SalaryReportHelper.cs" />
     <Compile Include="Main\Comptabilite\Salaire\GestionSalaires.xaml.cs">
       <DependentUpon>GestionSalaires.xaml</DependentUpon>
     </Compile>
@@ -261,11 +278,53 @@
     <Compile Include="Main\Delivery\LivreurManagementWindow.xaml.cs">
       <DependentUpon>LivreurManagementWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Main\Comptabilite\Rapport\CMainR.xaml.cs">
+      <DependentUpon>CMainR.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Main\Settings\CAproposDeNous.xaml.cs">
       <DependentUpon>CAproposDeNous.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Main\Settings\CFactureSettings.xaml.cs">
+      <DependentUpon>CFactureSettings.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\CSingleRole.xaml.cs">
+      <DependentUpon>CSingleRole.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\CSingleUser.xaml.cs">
+      <DependentUpon>CSingleUser.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\CUserManagment.xaml.cs">
+      <DependentUpon>CUserManagment.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Main\Settings\ParametresGenerauxControl.xaml.cs">
       <DependentUpon>ParametresGenerauxControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\PaymentMethodSettings.xaml.cs">
+      <DependentUpon>PaymentMethodSettings.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\SettingsPage.xaml.cs">
+      <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\WAddRole.xaml.cs">
+      <DependentUpon>WAddRole.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\WAddUser.xaml.cs">
+      <DependentUpon>WAddUser.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\WDeleteRole.xaml.cs">
+      <DependentUpon>WDeleteRole.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\WDeleteUser.xaml.cs">
+      <DependentUpon>WDeleteUser.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\WFacturePreview.xaml.cs">
+      <DependentUpon>WFacturePreview.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\WRoles.xaml.cs">
+      <DependentUpon>WRoles.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Main\Settings\WUpdateUser.xaml.cs">
+      <DependentUpon>WUpdateUser.xaml</DependentUpon>
     </Compile>
     <Compile Include="Main\Vente\WFacturePreview.xaml.cs">
       <DependentUpon>WFacturePreview.xaml</DependentUpon>
@@ -305,45 +364,6 @@
     </Compile>
     <Compile Include="Main\ProjectManagment\WReverseMouvmentConfirmation.xaml.cs">
       <DependentUpon>WReverseMouvmentConfirmation.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\CFactureSettings.xaml.cs">
-      <DependentUpon>CFactureSettings.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\CSingleRole.xaml.cs">
-      <DependentUpon>CSingleRole.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\CSingleUser.xaml.cs">
-      <DependentUpon>CSingleUser.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\CUserManagment.xaml.cs">
-      <DependentUpon>CUserManagment.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\PaymentMethodSettings.xaml.cs">
-      <DependentUpon>PaymentMethodSettings.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\SettingsPage.xaml.cs">
-      <DependentUpon>SettingsPage.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\WAddRole.xaml.cs">
-      <DependentUpon>WAddRole.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\WAddUser.xaml.cs">
-      <DependentUpon>WAddUser.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\WDeleteRole.xaml.cs">
-      <DependentUpon>WDeleteRole.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\WDeleteUser.xaml.cs">
-      <DependentUpon>WDeleteUser.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\WFacturePreview.xaml.cs">
-      <DependentUpon>WFacturePreview.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\WRoles.xaml.cs">
-      <DependentUpon>WRoles.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Main\Settings\WUpdateUser.xaml.cs">
-      <DependentUpon>WUpdateUser.xaml</DependentUpon>
     </Compile>
     <Compile Include="Main\Vente\CMainV.xaml.cs">
       <DependentUpon>CMainV.xaml</DependentUpon>
@@ -433,6 +453,22 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Main\Comptabilite\Expenses\AddCategoryWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Main\Comptabilite\Expenses\AddRecurrenceWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Main\Comptabilite\Expenses\EditExpenseWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Main\Comptabilite\Expenses\Expenses.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Main\Comptabilite\GestionEmployes\GestionEmployes.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -458,28 +494,28 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Main\Facturation\CMainIn.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\CreateFacture\CMainFa.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\CreateFacture\CSingleArticle.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\CreateFacture\CSingleMouvment.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\CreateFacture\CSingleOperation.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\CreateFacture\CSingleRowClient.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\CreateFacture\WAddArticle.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -490,32 +526,32 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\CreateFacture\WFacturePage.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\CreateFacture\WMouvments.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\CreateFacture\WSelectClient.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\CreateFacture\WSelectOperation.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\FactureEnregistrees\CMainEnregistrees.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Main\Facturation\HistoriqueFacture\CMainHf.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\HistoriqueFacture\WEditInvoice.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Facturation\VerifierHistorique\CMainVerifier.xaml">
       <SubType>Designer</SubType>
@@ -637,13 +673,69 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Main\Settings\CAproposDeNous.xaml">
+    <Page Include="Main\Comptabilite\Rapport\CMainR.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Main\Settings\ParametresGenerauxControl.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="Main\Settings\CAproposDeNous.xaml">
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\CFactureSettings.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\CSingleRole.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\CSingleUser.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\CUserManagment.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\ParametresGenerauxControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\PaymentMethodSettings.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\SettingsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\WAddRole.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\WAddUser.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\WDeleteRole.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\WDeleteUser.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\WFacturePreview.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\WRoles.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Main\Settings\WUpdateUser.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Main\Vente\WFacturePreview.xaml">
       <SubType>Designer</SubType>
@@ -694,58 +786,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Main\ProjectManagment\WReverseMouvmentConfirmation.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Main\Settings\CFactureSettings.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Main\Settings\CSingleRole.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Main\Settings\CSingleUser.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Main\Settings\CUserManagment.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Main\Settings\PaymentMethodSettings.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Main\Settings\SettingsPage.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Main\Settings\WAddRole.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Main\Settings\WAddUser.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Main\Settings\WDeleteRole.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Main\Settings\WDeleteUser.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Main\Settings\WFacturePreview.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Main\Settings\WRoles.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Main\Settings\WUpdateUser.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -878,8 +918,6 @@
   <ItemGroup>
     <Folder Include="Main\Comptabilite\Comptable\" />
     <Folder Include="Main\Comptabilite\Expectation\" />
-    <Folder Include="Main\Comptabilite\Expences\" />
-    <Folder Include="Main\Comptabilite\Rapport\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

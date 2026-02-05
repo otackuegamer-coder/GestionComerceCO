@@ -7,8 +7,8 @@ namespace Superete
 {
     public static class DatabaseSetup
     {
-        private const string DATABASE_NAME = "GESTIONCOMERCE";
-        private const string MASTER_CONNECTION ="Server=localhost\\SQLEXPRESS;Database=GESTIONCOMERCEP;Trusted_Connection=True;";
+        private const string DATABASE_NAME = "GESTIONCOMERCEP";
+        private const string MASTER_CONNECTION ="Server=localhost\\SQLEXPRESS;Database=master;Trusted_Connection=True;";
         private const string APP_CONNECTION = "Server=localhost\\SQLEXPRESS;Database=GESTIONCOMERCEP;Trusted_Connection=True;";
 
         /// <summary>

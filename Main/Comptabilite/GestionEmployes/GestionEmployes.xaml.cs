@@ -9,6 +9,7 @@ using Superete.Main.Comptabilite.Services;
 namespace Superete.Main.Comptabilite
 {
     public partial class GestionEmployes : UserControl
+
     {
         private const string CONNECTION_STRING = "Server=localhost;Database=SupereteDB;Integrated Security=true;";
 

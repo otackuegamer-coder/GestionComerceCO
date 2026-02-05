@@ -9,7 +9,7 @@
              Background="#FAFBFC">
 
     <UserControl.Resources>
-        <!-- Modern Menu Button Style -->
+        <!-- Modern Menu Button Style with Smooth Transitions -->
         <Style x:Key="ModernMenuButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#2D3748"/>
@@ -29,10 +29,32 @@
                                 CornerRadius="12">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                             VerticalAlignment="Center"/>
+                            <!-- Smooth color transition -->
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#EDF2F7"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="border"
+                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                                          To="#EDF2F7"
+                                                          Duration="0:0:0.2"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="border"
+                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                                          Duration="0:0:0.2"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="#E2E8F0"/>
@@ -42,6 +64,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
         <Style x:Key="AIButtonStyle" TargetType="Button">
             <Setter Property="Background">
                 <Setter.Value>
@@ -91,6 +114,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
         <!-- Back Button Style -->
         <Style x:Key="BackButton" TargetType="Button">
             <Setter Property="Background" Value="#F7FAFC"/>
@@ -190,17 +214,40 @@
                             Padding="8"
                             Margin="0,16">
                     <StackPanel>
-                        <Button Content="Graphes" Style="{StaticResource ModernMenuButton}"/>
-                        <Button Content="Gestion des Employés" 
-        Style="{StaticResource ModernMenuButton}"
-        Click="BtnGestionEmployes_Click"/>
-                        <Button Content="Geration des Salaire" 
-        Style="{StaticResource ModernMenuButton}"
-        Click="BtnGestionSalaire_Click"/>
-                        <Button Content="Rapport et Statistiques" Style="{StaticResource ModernMenuButton}"/>
-                        <Button Content="Expences" Style="{StaticResource ModernMenuButton}"/>
-                        <Button Content="Comptable A.I" Style="{StaticResource AIButtonStyle}"/>
-                        <Button Content="Expectation et Projection" Style="{StaticResource ModernMenuButton}"/>
+                        <Button x:Name="GraphesButton" 
+            Content="Graphes" 
+            Style="{StaticResource ModernMenuButton}"
+            Click="Graphes_Click"/>
+
+                        <Button x:Name="GestionEmployesButton"
+            Content="Gestion des Employés" 
+            Style="{StaticResource ModernMenuButton}"
+            Click="BtnGestionEmployes_Click"/>
+
+                        <Button x:Name="SalaireButton" 
+            Content="Gestion des Salaires" 
+            Style="{StaticResource ModernMenuButton}"
+            Click="BtnGestionSalaire_Click"/>
+
+                        <Button x:Name="RapportButton" 
+            Content="Rapport et Statistiques" 
+            Style="{StaticResource ModernMenuButton}"
+            Click="RapportStats_Click"/>
+
+                        <Button x:Name="ExpensesButton" 
+            Content="Dépenses" 
+            Style="{StaticResource ModernMenuButton}"
+            Click="Expenses_Click"/>
+
+                        <Button x:Name="AIButton" 
+            Content="Comptable A.I" 
+            Style="{StaticResource AIButtonStyle}"
+            Click="AI_Click"/>
+
+                        <Button x:Name="ExpectationButton" 
+            Content="Prévisions et Projections" 
+            Style="{StaticResource ModernMenuButton}"
+            Click="Expectation_Click"/>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
