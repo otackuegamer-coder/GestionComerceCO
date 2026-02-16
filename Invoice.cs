@@ -253,6 +253,7 @@ namespace GestionComerce.Main.Facturation
         }
 
         // Read All Invoices
+        // Read All Invoices - WITH ARTICLES LOADED
         public async Task<List<Invoice>> GetAllInvoicesAsync(bool includeDeleted = false)
         {
             List<Invoice> invoices = new List<Invoice>();
@@ -276,10 +277,17 @@ namespace GestionComerce.Main.Facturation
                 }
             }
 
+            // Load articles for each invoice
+            foreach (var invoice in invoices)
+            {
+                invoice.Articles = await GetInvoiceArticlesAsync(invoice.InvoiceID);
+            }
+
             return invoices;
         }
 
         // Search Invoices
+        // Search Invoices - WITH ARTICLES LOADED
         public async Task<List<Invoice>> SearchInvoicesAsync(string searchTerm, DateTime? startDate = null, DateTime? endDate = null)
         {
             List<Invoice> invoices = new List<Invoice>();
@@ -289,13 +297,13 @@ namespace GestionComerce.Main.Facturation
                 await conn.OpenAsync();
 
                 string query = @"
-                    SELECT * FROM Invoice 
-                    WHERE IsDeleted = 0
-                    AND (
-                        InvoiceNumber LIKE @SearchTerm OR
-                        ClientName LIKE @SearchTerm OR
-                        ClientICE LIKE @SearchTerm
-                    )";
+            SELECT * FROM Invoice 
+            WHERE IsDeleted = 0
+            AND (
+                InvoiceNumber LIKE @SearchTerm OR
+                ClientName LIKE @SearchTerm OR
+                ClientICE LIKE @SearchTerm
+            )";
 
                 if (startDate.HasValue)
                     query += " AND InvoiceDate >= @StartDate";
@@ -321,6 +329,12 @@ namespace GestionComerce.Main.Facturation
                         invoices.Add(MapInvoiceFromReader(reader));
                     }
                 }
+            }
+
+            // Load articles for each invoice
+            foreach (var invoice in invoices)
+            {
+                invoice.Articles = await GetInvoiceArticlesAsync(invoice.InvoiceID);
             }
 
             return invoices;

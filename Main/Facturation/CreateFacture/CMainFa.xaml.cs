@@ -921,15 +921,35 @@ namespace GestionComerce.Main.Facturation.CreateFacture
             try
             {
                 Facture facturee = await new Facture().GetFactureAsync();
-                txtUserName.Text = facturee.Name ?? "";
-                txtUserICE.Text = facturee.ICE ?? "";
-                txtUserVAT.Text = facturee.VAT ?? "";
-                txtUserPhone.Text = facturee.Telephone ?? "";
-                txtUserAddress.Text = facturee.Adresse ?? "";
-                txtClientIdSociete.Text = facturee.CompanyId ?? "";
-                txtClientEtatJuridique.Text = facturee.EtatJuridic ?? "";
-                cmbClientSiegeEntreprise.Text = facturee.SiegeEntreprise ?? "";
-                txtLogoPath.Text = facturee.LogoPath ?? "";
+                if (facturee != null)
+                {
+                    // Existing fields
+                    txtUserName.Text = facturee.Name ?? "";
+                    txtUserICE.Text = facturee.ICE ?? "";
+                    txtUserVAT.Text = facturee.VAT ?? "";
+                    txtUserPhone.Text = facturee.Telephone ?? "";
+                    txtUserAddress.Text = facturee.Adresse ?? "";
+                    txtUserIdSociete.Text = facturee.CompanyId ?? "";
+                    txtUserEtatJuridique.Text = facturee.EtatJuridic ?? "";
+                    cmbUserSiegeEntreprise.Text = facturee.SiegeEntreprise ?? "";
+                    txtLogoPath.Text = facturee.LogoPath ?? "";
+
+                    // New Moroccan fields
+                    txtUserIF.Text = facturee.IF ?? "";
+                    txtUserCNSS.Text = facturee.CNSS ?? "";
+                    txtUserRC.Text = facturee.RC ?? "";
+                    txtUserTP.Text = facturee.TP ?? "";
+                    txtUserRIB.Text = facturee.RIB ?? "";
+                    txtUserEmail.Text = facturee.Email ?? "";
+                    txtUserSiteWeb.Text = facturee.SiteWeb ?? "";
+                    txtUserPatente.Text = facturee.Patente ?? "";
+                    txtUserCapital.Text = facturee.Capital ?? "";
+                    txtUserFax.Text = facturee.Fax ?? "";
+                    txtUserVille.Text = facturee.Ville ?? "";
+                    txtUserCodePostal.Text = facturee.CodePostal ?? "";
+                    txtUserBankName.Text = facturee.BankName ?? "";
+                    txtUserAgencyCode.Text = facturee.AgencyCode ?? "";
+                }
             }
             catch (Exception ex)
             {
@@ -1242,15 +1262,32 @@ namespace GestionComerce.Main.Facturation.CreateFacture
             {
                 Facture facture = new Facture
                 {
+                    // Existing fields
                     Name = txtUserName.Text,
                     ICE = txtUserICE.Text,
                     VAT = txtUserVAT.Text,
                     Telephone = txtUserPhone.Text,
                     Adresse = txtUserAddress.Text,
-                    CompanyId = txtClientIdSociete.Text,
-                    EtatJuridic = txtClientEtatJuridique.Text,
-                    SiegeEntreprise = cmbClientSiegeEntreprise.Text,
-                    LogoPath = txtLogoPath.Text
+                    CompanyId = txtUserIdSociete.Text,
+                    EtatJuridic = txtUserEtatJuridique.Text,
+                    SiegeEntreprise = cmbUserSiegeEntreprise.Text,
+                    LogoPath = txtLogoPath.Text,
+
+                    // New Moroccan fields
+                    IF = txtUserIF.Text,
+                    CNSS = txtUserCNSS.Text,
+                    RC = txtUserRC.Text,
+                    TP = txtUserTP.Text,
+                    RIB = txtUserRIB.Text,
+                    Email = txtUserEmail.Text,
+                    SiteWeb = txtUserSiteWeb.Text,
+                    Patente = txtUserPatente.Text,
+                    Capital = txtUserCapital.Text,
+                    Fax = txtUserFax.Text,
+                    Ville = txtUserVille.Text,
+                    CodePostal = txtUserCodePostal.Text,
+                    BankName = txtUserBankName.Text,
+                    AgencyCode = txtUserAgencyCode.Text
                 };
 
                 await facture.InsertOrUpdateFactureAsync();

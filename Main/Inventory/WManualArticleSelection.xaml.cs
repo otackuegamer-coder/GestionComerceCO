@@ -12,7 +12,10 @@ namespace GestionComerce.Main.Inventory
         private List<Famille> allFamilles;
         private List<Fournisseur> allFournisseurs;
         public List<Article> SelectedArticles { get; private set; }
-        private int selectedCategoryId = -1; // -1 means "All categories"
+        private int selectedCategoryId = -1;
+
+        // Dictionary to store custom quantities for each article
+        private Dictionary<int, decimal> customQuantities = new Dictionary<int, decimal>();
 
         public WManualArticleSelection(List<Article> articles, List<Famille> familles, List<Fournisseur> fournisseurs)
         {
@@ -30,7 +33,6 @@ namespace GestionComerce.Main.Inventory
         {
             CategoryFilterComboBox.Items.Clear();
 
-            // Add "All Categories" option
             ComboBoxItem allItem = new ComboBoxItem
             {
                 Content = "📦 Toutes les catégories",
@@ -39,10 +41,8 @@ namespace GestionComerce.Main.Inventory
             };
             CategoryFilterComboBox.Items.Add(allItem);
 
-            // Add each family with article count
             foreach (Famille famille in allFamilles)
             {
-                // Count articles in this family
                 int articleCount = 0;
                 foreach (Article a in allArticles)
                 {
@@ -63,11 +63,10 @@ namespace GestionComerce.Main.Inventory
                 }
             }
 
-            // Select "All Categories" by default
             CategoryFilterComboBox.SelectedIndex = 0;
         }
 
-        private void CategoryFilter_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        private void CategoryFilter_Changed(object sender, SelectionChangedEventArgs e)
         {
             if (CategoryFilterComboBox.SelectedItem is ComboBoxItem selectedItem)
             {
@@ -80,14 +79,15 @@ namespace GestionComerce.Main.Inventory
         {
             ArticlesListPanel.Children.Clear();
 
-            int totalCount = 0;
             int displayedCount = 0;
 
             foreach (Article article in allArticles)
             {
                 if (!article.Etat) continue;
 
-                totalCount++;
+                // Filter by category
+                if (selectedCategoryId != -1 && article.FamillyID != selectedCategoryId)
+                    continue;
 
                 // Filter by search text
                 if (!string.IsNullOrEmpty(searchText))
@@ -136,6 +136,7 @@ namespace GestionComerce.Main.Inventory
             Grid rowGrid = new Grid();
             rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(40) });
             rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(200) });
 
             // CheckBox
             CheckBox cb = new CheckBox
@@ -210,6 +211,82 @@ namespace GestionComerce.Main.Inventory
             Grid.SetColumn(infoPanel, 1);
             rowGrid.Children.Add(infoPanel);
 
+            // Quantity Panel
+            StackPanel quantityPanel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            TextBlock qtyLabel = new TextBlock
+            {
+                Text = "Quantité pour devis:",
+                FontSize = 12,
+                FontWeight = FontWeights.Medium,
+                Foreground = (Brush)FindResource("TextSecondary"),
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 10, 0)
+            };
+            quantityPanel.Children.Add(qtyLabel);
+
+            // In CreateArticleRow method, update this part:
+            TextBox quantityTextBox = new TextBox
+            {
+                Style = (Style)FindResource("QuantityTextBoxStyle"),
+                Tag = article.ArticleID,
+                Text = article.Quantite.ToString(),
+                IsEnabled = false
+            };
+
+            // Store reference to quantity textbox
+            if (!customQuantities.ContainsKey(article.ArticleID))
+            {
+                customQuantities[article.ArticleID] = (decimal)article.Quantite; // FIX: Cast to decimal
+            }
+            quantityTextBox.Text = customQuantities[article.ArticleID].ToString("0");
+            quantityTextBox.TextChanged += (s, e) =>
+            {
+                if (decimal.TryParse(quantityTextBox.Text, out decimal qty))
+                {
+                    if (qty > article.Quantite)
+                    {
+                        quantityTextBox.BorderBrush = new SolidColorBrush(Color.FromRgb(239, 68, 68));
+                    }
+                    else if (qty > 0)
+                    {
+                        quantityTextBox.BorderBrush = new SolidColorBrush(Color.FromRgb(16, 185, 129));
+                        customQuantities[article.ArticleID] = qty;
+                    }
+                    else
+                    {
+                        quantityTextBox.BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240));
+                    }
+                }
+                else
+                {
+                    quantityTextBox.BorderBrush = new SolidColorBrush(Color.FromRgb(239, 68, 68));
+                }
+            };
+
+            // Enable/disable quantity input based on checkbox
+            cb.Checked += (s, e) =>
+            {
+                quantityTextBox.IsEnabled = true;
+                quantityTextBox.Focus();
+                quantityTextBox.SelectAll();
+            };
+
+            cb.Unchecked += (s, e) =>
+            {
+                quantityTextBox.IsEnabled = false;
+            };
+
+            quantityPanel.Children.Add(quantityTextBox);
+
+            Grid.SetColumn(quantityPanel, 2);
+            rowGrid.Children.Add(quantityPanel);
+
             rowBorder.Child = rowGrid;
             ArticlesListPanel.Children.Add(rowBorder);
         }
@@ -281,7 +358,7 @@ namespace GestionComerce.Main.Inventory
             SelectedCountText.Text = count.ToString();
         }
 
-        private void SearchTextBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             LoadArticles(SearchTextBox.Text.Trim());
         }
@@ -325,30 +402,91 @@ namespace GestionComerce.Main.Inventory
         private void Validate_Click(object sender, RoutedEventArgs e)
         {
             SelectedArticles.Clear();
+            List<string> errors = new List<string>();
 
             foreach (var child in ArticlesListPanel.Children)
             {
                 if (child is Border border && border.Child is Grid grid)
                 {
+                    CheckBox cb = null;
+
                     foreach (var gridChild in grid.Children)
                     {
-                        if (gridChild is CheckBox cb && cb.IsChecked == true && cb.Tag != null)
+                        if (gridChild is CheckBox checkbox)
+                            cb = checkbox;
+                        else if (gridChild is StackPanel sp)
                         {
-                            int articleId = (int)cb.Tag;
-
-                            // Find the article
-                            foreach (Article a in allArticles)
+                            foreach (var spChild in sp.Children)
                             {
-                                if (a.ArticleID == articleId)
+                                if (spChild is TextBox tb && tb.Tag != null)
                                 {
-                                    SelectedArticles.Add(a);
-                                    break;
+                                    // Found quantity textbox
                                 }
                             }
-                            break;
+                        }
+                    }
+
+                    if (cb != null && cb.IsChecked == true && cb.Tag != null)
+                    {
+                        int articleId = (int)cb.Tag;
+
+                        Article foundArticle = null;
+                        foreach (Article a in allArticles)
+                        {
+                            if (a.ArticleID == articleId)
+                            {
+                                foundArticle = a;
+                                break;
+                            }
+                        }
+
+                        if (foundArticle != null)
+                        {
+                            if (customQuantities.ContainsKey(articleId))
+                            {
+                                decimal customQty = customQuantities[articleId];
+
+                                if (customQty <= 0)
+                                {
+                                    errors.Add($"• {foundArticle.ArticleName}: La quantité doit être supérieure à 0");
+                                    continue;
+                                }
+
+                                if (customQty > foundArticle.Quantite)
+                                {
+                                    errors.Add($"• {foundArticle.ArticleName}: Quantité demandée ({customQty}) dépasse le stock ({foundArticle.Quantite})");
+                                    continue;
+                                }
+
+                                Article articleCopy = new Article
+                                {
+                                    ArticleID = foundArticle.ArticleID,
+                                    Code = foundArticle.Code,
+                                    ArticleName = foundArticle.ArticleName,
+                                    FamillyID = foundArticle.FamillyID,
+                                    FournisseurID = foundArticle.FournisseurID,
+                                    marque = foundArticle.marque,
+                                    numeroLot = foundArticle.numeroLot,
+                                    bonlivraison = foundArticle.bonlivraison,
+                                    DateExpiration = foundArticle.DateExpiration,
+                                    Quantite = (int)customQty,
+                                    PrixVente = foundArticle.PrixVente,
+                                    tva = foundArticle.tva,
+                                    Etat = foundArticle.Etat
+                                };
+
+                                SelectedArticles.Add(articleCopy);
+                            }
                         }
                     }
                 }
+            }
+
+            if (errors.Count > 0)
+            {
+                string errorMessage = "Veuillez corriger les erreurs suivantes:\n\n" + string.Join("\n", errors);
+                MessageBox.Show(errorMessage, "Erreurs de validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
             }
 
             if (SelectedArticles.Count == 0)
@@ -358,14 +496,30 @@ namespace GestionComerce.Main.Inventory
                 return;
             }
 
-            this.DialogResult = true;
-            this.Close();
+            // FIX: Set DialogResult before closing
+            try
+            {
+                this.DialogResult = true;
+                this.Close();
+            }
+            catch (InvalidOperationException)
+            {
+                // If DialogResult fails, just close
+                this.Close();
+            }
         }
 
         private void Cancel_Click(object sender, RoutedEventArgs e)
         {
-            this.DialogResult = false;
-            this.Close();
+            try
+            {
+                this.DialogResult = false;
+                this.Close();
+            }
+            catch (InvalidOperationException)
+            {
+                this.Close();
+            }
         }
     }
 }

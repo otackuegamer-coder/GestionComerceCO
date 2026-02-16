@@ -18,7 +18,7 @@ namespace GestionComerce.Main.Inventory
         private List<Fournisseur> allFournisseurs;
         private DevisConfiguration config;
         private Facture companyInfo;
-        private const int ARTICLES_PER_PAGE = 20;
+        private const int ARTICLES_PER_PAGE = 15;
 
         public WDevisPreview(List<Article> articles, List<Famille> familles,
             List<Fournisseur> fournisseurs, DevisConfiguration configuration)
@@ -53,20 +53,29 @@ namespace GestionComerce.Main.Inventory
         {
             DevisContent.Children.Clear();
 
-            // Calculate number of pages needed
             int totalPages = (int)Math.Ceiling((double)selectedArticles.Count / ARTICLES_PER_PAGE);
 
             for (int pageNum = 1; pageNum <= totalPages; pageNum++)
             {
-                // Add page break between pages
                 if (pageNum > 1)
                 {
+                    // Page separator
                     Border pageBreak = new Border
                     {
-                        Height = 30,
-                        Background = new SolidColorBrush(Color.FromRgb(243, 244, 246)),
-                        Margin = new Thickness(0, 10, 0, 10)
+                        Height = 40,
+                        Background = new SolidColorBrush(Color.FromRgb(241, 245, 249)),
+                        Margin = new Thickness(-60, 20, -60, 20)
                     };
+
+                    TextBlock pageBreakText = new TextBlock
+                    {
+                        Text = "• • •",
+                        FontSize = 20,
+                        Foreground = new SolidColorBrush(Color.FromRgb(203, 213, 225)),
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    pageBreak.Child = pageBreakText;
                     DevisContent.Children.Add(pageBreak);
                 }
 
@@ -79,397 +88,456 @@ namespace GestionComerce.Main.Inventory
         {
             StackPanel page = new StackPanel();
 
-            // Header Section
-            Grid header = CreateHeader(pageNum, totalPages);
+            // Modern Header
+            Grid header = CreateModernHeader(pageNum, totalPages);
             page.Children.Add(header);
 
-            // Separator
-            page.Children.Add(new Border
-            {
-                Height = 2,
-                Background = new SolidColorBrush(Color.FromRgb(59, 130, 246)),
-                Margin = new Thickness(0, 20, 0, 20)
-            });
+            // Gradient Separator
+            page.Children.Add(CreateGradientSeparator());
 
-            // Client Info (only on first page)
+            // Client Info (first page only)
             if (pageNum == 1 && config.ShowClientSection &&
                 !string.IsNullOrWhiteSpace(config.ClientName))
             {
-                Grid clientInfo = CreateClientSection();
+                Grid clientInfo = CreateModernClientSection();
                 page.Children.Add(clientInfo);
-                page.Children.Add(new Border { Height = 20 });
+                page.Children.Add(new Border { Height = 30 });
             }
 
-            // Articles Table
-            Grid articlesTable = CreateArticlesTable(pageNum);
+            // Modern Articles Table
+            Grid articlesTable = CreateModernArticlesTable(pageNum);
             page.Children.Add(articlesTable);
 
-            // Totals (only on last page)
+            // Totals (last page only)
             if (pageNum == totalPages)
             {
-                page.Children.Add(new Border { Height = 20 });
-                Grid totals = CreateTotalsSection();
+                page.Children.Add(new Border { Height = 30 });
+                Grid totals = CreateModernTotalsSection();
                 page.Children.Add(totals);
 
-                // Notes and Payment Terms
                 if (config.ShowNotes || config.ShowPaymentTerms)
                 {
-                    page.Children.Add(new Border { Height = 20 });
-                    StackPanel footer = CreateFooterSection();
+                    page.Children.Add(new Border { Height = 30 });
+                    StackPanel footer = CreateModernFooterSection();
                     page.Children.Add(footer);
                 }
             }
 
-            // Page number at bottom
-            TextBlock pageNumber = new TextBlock
-            {
-                Text = $"Page {pageNum} / {totalPages}",
-                FontSize = 10,
-                Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(0, 20, 0, 0)
-            };
-            page.Children.Add(pageNumber);
+            // Modern Page Number
+            page.Children.Add(CreatePageNumber(pageNum, totalPages));
 
             return page;
         }
 
-        private Grid CreateHeader(int pageNum, int totalPages)
+        private Grid CreateModernHeader(int pageNum, int totalPages)
         {
-            Grid header = new Grid();
+            Grid header = new Grid
+            {
+                Margin = new Thickness(0, 0, 0, 30)
+            };
+
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            // Left side - Company Info
+            // Left side - Company
             StackPanel leftPanel = new StackPanel();
 
-            // Logo
             if (config.ShowLogo && !string.IsNullOrWhiteSpace(companyInfo?.LogoPath) &&
                 File.Exists(companyInfo.LogoPath))
             {
                 try
                 {
+                    Border logoBorder = new Border
+                    {
+                        Background = new SolidColorBrush(Color.FromRgb(248, 250, 252)),
+                        CornerRadius = new CornerRadius(8),
+                        Padding = new Thickness(12),
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        Margin = new Thickness(0, 0, 0, 16)
+                    };
+
                     Image logo = new Image
                     {
                         Source = new BitmapImage(new Uri(companyInfo.LogoPath, UriKind.Absolute)),
-                        Width = 120,
-                        Height = 60,
-                        Stretch = Stretch.Uniform,
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        Margin = new Thickness(0, 0, 0, 12)
+                        Width = 140,
+                        Height = 70,
+                        Stretch = Stretch.Uniform
                     };
-                    leftPanel.Children.Add(logo);
+                    logoBorder.Child = logo;
+                    leftPanel.Children.Add(logoBorder);
                 }
                 catch { }
             }
 
             if (config.ShowCompanyName && !string.IsNullOrWhiteSpace(companyInfo?.Name))
             {
-                leftPanel.Children.Add(CreateText(companyInfo.Name, 18, true));
+                TextBlock companyName = new TextBlock
+                {
+                    Text = companyInfo.Name,
+                    FontSize = 20,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = new SolidColorBrush(Color.FromRgb(15, 23, 42)),
+                    Margin = new Thickness(0, 0, 0, 8)
+                };
+                leftPanel.Children.Add(companyName);
             }
+
+            StackPanel companyDetails = new StackPanel();
 
             if (config.ShowICE && !string.IsNullOrWhiteSpace(companyInfo?.ICE))
-            {
-                leftPanel.Children.Add(CreateText($"ICE: {companyInfo.ICE}", 11));
-            }
+                companyDetails.Children.Add(CreateInfoRow("ICE:", companyInfo.ICE));
 
             if (config.ShowVAT && !string.IsNullOrWhiteSpace(companyInfo?.VAT))
-            {
-                leftPanel.Children.Add(CreateText($"TVA: {companyInfo.VAT}", 11));
-            }
+                companyDetails.Children.Add(CreateInfoRow("TVA:", companyInfo.VAT));
 
             if (config.ShowCompanyId && !string.IsNullOrWhiteSpace(companyInfo?.CompanyId))
-            {
-                leftPanel.Children.Add(CreateText($"ID: {companyInfo.CompanyId}", 11));
-            }
-
-            if (config.ShowEtatJuridic && !string.IsNullOrWhiteSpace(companyInfo?.EtatJuridic))
-            {
-                leftPanel.Children.Add(CreateText($"Forme juridique: {companyInfo.EtatJuridic}", 11));
-            }
-
-            if (config.ShowSiege && !string.IsNullOrWhiteSpace(companyInfo?.SiegeEntreprise))
-            {
-                leftPanel.Children.Add(CreateText($"Siège: {companyInfo.SiegeEntreprise}", 11));
-            }
+                companyDetails.Children.Add(CreateInfoRow("ID:", companyInfo.CompanyId));
 
             if (config.ShowTelephone && !string.IsNullOrWhiteSpace(companyInfo?.Telephone))
-            {
-                leftPanel.Children.Add(CreateText($"Tél: {companyInfo.Telephone}", 11));
-            }
+                companyDetails.Children.Add(CreateInfoRow("Tél:", companyInfo.Telephone));
 
             if (config.ShowAdresse && !string.IsNullOrWhiteSpace(companyInfo?.Adresse))
-            {
-                leftPanel.Children.Add(CreateText($"Adresse: {companyInfo.Adresse}", 11));
-            }
+                companyDetails.Children.Add(CreateInfoRow("Adresse:", companyInfo.Adresse));
 
+            leftPanel.Children.Add(companyDetails);
             Grid.SetColumn(leftPanel, 0);
             header.Children.Add(leftPanel);
 
-            // Right side - Devis Info (only on first page)
+            // Right side - Devis Info (first page only)
             if (pageNum == 1)
             {
-                StackPanel rightPanel = new StackPanel
+                Border devisBorder = new Border
                 {
+                    Background = new LinearGradientBrush
+                    {
+                        StartPoint = new Point(0, 0),
+                        EndPoint = new Point(1, 1),
+                        GradientStops = new GradientStopCollection
+                        {
+                            new GradientStop(Color.FromRgb(59, 130, 246), 0),
+                            new GradientStop(Color.FromRgb(37, 99, 235), 1)
+                        }
+                    },
+                    CornerRadius = new CornerRadius(12),
+                    Padding = new Thickness(24),
                     HorizontalAlignment = HorizontalAlignment.Right
                 };
+
+                StackPanel devisPanel = new StackPanel();
 
                 TextBlock devisTitle = new TextBlock
                 {
                     Text = "DEVIS",
-                    FontSize = 28,
+                    FontSize = 32,
                     FontWeight = FontWeights.Bold,
-                    Foreground = new SolidColorBrush(Color.FromRgb(59, 130, 246)),
-                    Margin = new Thickness(0, 0, 0, 12)
+                    Foreground = Brushes.White,
+                    Margin = new Thickness(0, 0, 0, 16)
                 };
-                rightPanel.Children.Add(devisTitle);
+                devisPanel.Children.Add(devisTitle);
 
                 if (config.ShowDevisNumber)
                 {
                     string devisNumber = $"DEV-{DateTime.Now:yyyyMMdd}-{new Random().Next(1000, 9999)}";
-                    rightPanel.Children.Add(CreateText($"N°: {devisNumber}", 12, true));
+                    devisPanel.Children.Add(CreateWhiteInfoRow("N°:", devisNumber));
                 }
 
                 if (config.ShowDevisDate)
                 {
-                    rightPanel.Children.Add(CreateText($"Date: {DateTime.Now:dd/MM/yyyy}", 12));
+                    devisPanel.Children.Add(CreateWhiteInfoRow("Date:", DateTime.Now.ToString("dd/MM/yyyy")));
                 }
 
                 if (config.ShowValidity)
                 {
                     DateTime validUntil = DateTime.Now.AddDays(config.ValidityDays);
-                    rightPanel.Children.Add(CreateText($"Valable jusqu'au: {validUntil:dd/MM/yyyy}", 12));
+                    devisPanel.Children.Add(CreateWhiteInfoRow("Valide jusqu'au:", validUntil.ToString("dd/MM/yyyy")));
                 }
 
-                Grid.SetColumn(rightPanel, 1);
-                header.Children.Add(rightPanel);
+                devisBorder.Child = devisPanel;
+                Grid.SetColumn(devisBorder, 1);
+                header.Children.Add(devisBorder);
             }
 
             return header;
         }
 
-        private Grid CreateClientSection()
+        private Border CreateGradientSeparator()
         {
-            Grid clientGrid = new Grid
+            Border separator = new Border
             {
-                Background = new SolidColorBrush(Color.FromRgb(239, 246, 255))
+                Height = 3,
+                Margin = new Thickness(0, 0, 0, 30)
             };
 
-            Border border = new Border
+            separator.Background = new LinearGradientBrush
             {
-                BorderBrush = new SolidColorBrush(Color.FromRgb(59, 130, 246)),
+                StartPoint = new Point(0, 0.5),
+                EndPoint = new Point(1, 0.5),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop(Color.FromArgb(0, 59, 130, 246), 0),
+                    new GradientStop(Color.FromRgb(59, 130, 246), 0.5),
+                    new GradientStop(Color.FromArgb(0, 59, 130, 246), 1)
+                }
+            };
+
+            return separator;
+        }
+
+        private Grid CreateModernClientSection()
+        {
+            Border clientBorder = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(239, 246, 255)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(191, 219, 254)),
                 BorderThickness = new Thickness(2),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(16)
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(24)
             };
 
             StackPanel clientPanel = new StackPanel();
 
-            TextBlock title = new TextBlock
+            // Client header
+            StackPanel headerPanel = new StackPanel
             {
-                Text = "CLIENT",
-                FontSize = 14,
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(0, 0, 0, 16)
+            };
+
+            Border iconBorder = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(59, 130, 246)),
+                CornerRadius = new CornerRadius(8),
+                Width = 40,
+                Height = 40,
+                Margin = new Thickness(0, 0, 12, 0)
+            };
+
+            TextBlock iconText = new TextBlock
+            {
+                Text = "👤",
+                FontSize = 20,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            iconBorder.Child = iconText;
+            headerPanel.Children.Add(iconBorder);
+
+            TextBlock clientTitle = new TextBlock
+            {
+                Text = "INFORMATIONS CLIENT",
+                FontSize = 16,
                 FontWeight = FontWeights.Bold,
                 Foreground = new SolidColorBrush(Color.FromRgb(59, 130, 246)),
-                Margin = new Thickness(0, 0, 0, 8)
+                VerticalAlignment = VerticalAlignment.Center
             };
-            clientPanel.Children.Add(title);
+            headerPanel.Children.Add(clientTitle);
+
+            clientPanel.Children.Add(headerPanel);
 
             if (!string.IsNullOrWhiteSpace(config.ClientName))
-            {
-                clientPanel.Children.Add(CreateText(config.ClientName, 12, true));
-            }
+                clientPanel.Children.Add(CreateClientInfoRow("Nom:", config.ClientName, true));
 
             if (!string.IsNullOrWhiteSpace(config.ClientICE))
-            {
-                clientPanel.Children.Add(CreateText($"ICE: {config.ClientICE}", 11));
-            }
+                clientPanel.Children.Add(CreateClientInfoRow("ICE:", config.ClientICE));
 
             if (!string.IsNullOrWhiteSpace(config.ClientAddress))
-            {
-                clientPanel.Children.Add(CreateText($"Adresse: {config.ClientAddress}", 11));
-            }
+                clientPanel.Children.Add(CreateClientInfoRow("Adresse:", config.ClientAddress));
 
-            border.Child = clientPanel;
-            clientGrid.Children.Add(border);
+            clientBorder.Child = clientPanel;
 
-            return clientGrid;
+            Grid container = new Grid();
+            container.Children.Add(clientBorder);
+            return container;
         }
 
-        private Grid CreateArticlesTable(int pageNum)
+        private Grid CreateModernArticlesTable(int pageNum)
         {
             int startIdx = (pageNum - 1) * ARTICLES_PER_PAGE;
             int endIdx = Math.Min(startIdx + ARTICLES_PER_PAGE, selectedArticles.Count);
 
-            Grid table = new Grid();
+            StackPanel tableContainer = new StackPanel();
 
-            // Define columns based on configuration
-            List<string> columnHeaders = new List<string>();
-            List<GridLength> columnWidths = new List<GridLength>();
-
-            if (config.ShowCode) { columnHeaders.Add("Code"); columnWidths.Add(GridLength.Auto); }
-            if (config.ShowArticleName) { columnHeaders.Add("Article"); columnWidths.Add(new GridLength(2, GridUnitType.Star)); }
-            if (config.ShowFamille) { columnHeaders.Add("Famille"); columnWidths.Add(GridLength.Auto); }
-            if (config.ShowFournisseur) { columnHeaders.Add("Fournisseur"); columnWidths.Add(GridLength.Auto); }
-            if (config.ShowMarque) { columnHeaders.Add("Marque"); columnWidths.Add(GridLength.Auto); }
-            if (config.ShowLot) { columnHeaders.Add("N° Lot"); columnWidths.Add(GridLength.Auto); }
-            if (config.ShowBonLivraison) { columnHeaders.Add("Bon Liv."); columnWidths.Add(GridLength.Auto); }
-            if (config.ShowExpiration) { columnHeaders.Add("Expiration"); columnWidths.Add(GridLength.Auto); }
-            if (config.ShowQuantity) { columnHeaders.Add("Qté"); columnWidths.Add(GridLength.Auto); }
-            if (config.ShowUnitPrice) { columnHeaders.Add("P.U. HT"); columnWidths.Add(GridLength.Auto); }
-            if (config.ShowTVA) { columnHeaders.Add("TVA %"); columnWidths.Add(GridLength.Auto); }
-            if (config.ShowTotalPrice) { columnHeaders.Add("Total HT"); columnWidths.Add(GridLength.Auto); }
-
-            // Create columns for table
-            foreach (var width in columnWidths)
-            {
-                table.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
-            }
-
-            // Header row
-            table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
+            // Table Header
             Border headerBorder = new Border
             {
-                Background = new SolidColorBrush(Color.FromRgb(59, 130, 246)),
-                Padding = new Thickness(8, 10, 8, 10)
+                Background = new LinearGradientBrush
+                {
+                    StartPoint = new Point(0, 0),
+                    EndPoint = new Point(1, 0),
+                    GradientStops = new GradientStopCollection
+            {
+                new GradientStop(Color.FromRgb(30, 41, 59), 0),
+                new GradientStop(Color.FromRgb(51, 65, 85), 1)
+            }
+                },
+                CornerRadius = new CornerRadius(10, 10, 0, 0),
+                Padding = new Thickness(16, 14, 16, 14)
             };
 
             Grid headerGrid = new Grid();
-            // Create NEW column definitions for headerGrid
-            foreach (var width in columnWidths)
+
+            List<string> headers = new List<string>();
+            List<double> widths = new List<double>();
+
+            if (config.ShowCode) { headers.Add("CODE"); widths.Add(80); }
+            if (config.ShowArticleName) { headers.Add("ARTICLE"); widths.Add(200); }
+            if (config.ShowFamille) { headers.Add("FAMILLE"); widths.Add(120); }
+            if (config.ShowQuantity) { headers.Add("QTÉ"); widths.Add(60); }
+            if (config.ShowUnitPrice) { headers.Add("P.U. HT"); widths.Add(80); }
+            if (config.ShowTVA) { headers.Add("TVA"); widths.Add(50); }
+            if (config.ShowTotalPrice) { headers.Add("TOTAL HT"); widths.Add(100); }
+
+            // FIX: Create column definitions based on actual header count
+            for (int i = 0; i < headers.Count; i++)
             {
-                headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
+                if (i == 1 && config.ShowArticleName) // Article name column should be star
+                {
+                    headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                }
+                else
+                {
+                    headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(widths[i]) });
+                }
             }
 
-            for (int i = 0; i < columnHeaders.Count; i++)
+            for (int i = 0; i < headers.Count; i++)
             {
                 TextBlock headerText = new TextBlock
                 {
-                    Text = columnHeaders[i],
+                    Text = headers[i],
                     FontSize = 11,
                     FontWeight = FontWeights.Bold,
                     Foreground = Brushes.White,
-                    Padding = new Thickness(4, 0, 4, 0)
+                    Padding = new Thickness(8, 0, 8, 0),
+                    VerticalAlignment = VerticalAlignment.Center
                 };
                 Grid.SetColumn(headerText, i);
                 headerGrid.Children.Add(headerText);
             }
 
             headerBorder.Child = headerGrid;
-            Grid.SetRow(headerBorder, 0);
-            Grid.SetColumnSpan(headerBorder, columnHeaders.Count);
-            table.Children.Add(headerBorder);
+            tableContainer.Children.Add(headerBorder);
 
-            // Data rows
+            // Table Rows
             for (int idx = startIdx; idx < endIdx; idx++)
             {
                 Article article = selectedArticles[idx];
-                int rowIndex = idx - startIdx + 1;
-                table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                bool isEven = (idx - startIdx) % 2 == 0;
 
                 Border rowBorder = new Border
                 {
-                    Background = rowIndex % 2 == 0 ?
-                        new SolidColorBrush(Color.FromRgb(248, 250, 252)) : Brushes.White,
+                    Background = isEven ?
+                        Brushes.White :
+                        new SolidColorBrush(Color.FromRgb(248, 250, 252)),
                     BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
                     BorderThickness = new Thickness(0, 0, 0, 1),
-                    Padding = new Thickness(8, 8, 8, 8)
+                    Padding = new Thickness(16, 12, 16, 12)
                 };
 
                 Grid rowGrid = new Grid();
-                // Create NEW column definitions for each rowGrid
-                foreach (var width in columnWidths)
+
+                // FIX: Create same column structure as header
+                for (int i = 0; i < headers.Count; i++)
                 {
-                    rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
+                    if (i == 1 && config.ShowArticleName)
+                    {
+                        rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    }
+                    else
+                    {
+                        rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(widths[i]) });
+                    }
                 }
 
                 int colIdx = 0;
                 if (config.ShowCode)
                 {
-                    AddCellText(rowGrid, article.Code.ToString(), colIdx++);
+                    AddModernCell(rowGrid, article.Code.ToString(), colIdx++, false);
                 }
                 if (config.ShowArticleName)
                 {
-                    AddCellText(rowGrid, article.ArticleName ?? "", colIdx++);
+                    AddModernCell(rowGrid, article.ArticleName ?? "", colIdx++, true);
                 }
                 if (config.ShowFamille)
                 {
-                    AddCellText(rowGrid, GetFamilleName(article.FamillyID), colIdx++);
-                }
-                if (config.ShowFournisseur)
-                {
-                    AddCellText(rowGrid, GetFournisseurName(article.FournisseurID), colIdx++);
-                }
-                if (config.ShowMarque)
-                {
-                    AddCellText(rowGrid, article.marque ?? "", colIdx++);
-                }
-                if (config.ShowLot)
-                {
-                    AddCellText(rowGrid, article.numeroLot ?? "", colIdx++);
-                }
-                if (config.ShowBonLivraison)
-                {
-                    AddCellText(rowGrid, article.bonlivraison ?? "", colIdx++);
-                }
-                if (config.ShowExpiration)
-                {
-                    string expDate = article.DateExpiration.HasValue ?
-                        article.DateExpiration.Value.ToString("dd/MM/yyyy") : "-";
-                    AddCellText(rowGrid, expDate, colIdx++);
+                    AddModernCell(rowGrid, GetFamilleName(article.FamillyID), colIdx++, false);
                 }
                 if (config.ShowQuantity)
                 {
-                    AddCellText(rowGrid, article.Quantite.ToString(), colIdx++);
+                    AddModernCell(rowGrid, article.Quantite.ToString(), colIdx++, false, true);
                 }
                 if (config.ShowUnitPrice)
                 {
-                    AddCellText(rowGrid, $"{article.PrixVente:F2} DH", colIdx++);
+                    AddModernCell(rowGrid, $"{article.PrixVente:F2}", colIdx++, false, false, "DH");
                 }
                 if (config.ShowTVA)
                 {
-                    AddCellText(rowGrid, $"{article.tva}%", colIdx++);
+                    AddModernCell(rowGrid, $"{article.tva}%", colIdx++, false, true);
                 }
                 if (config.ShowTotalPrice)
                 {
                     decimal total = article.PrixVente * article.Quantite;
-                    AddCellText(rowGrid, $"{total:F2} DH", colIdx++, true);
+                    AddModernCell(rowGrid, $"{total:F2}", colIdx++, false, false, "DH", true);
                 }
 
                 rowBorder.Child = rowGrid;
-                Grid.SetRow(rowBorder, rowIndex);
-                Grid.SetColumnSpan(rowBorder, columnHeaders.Count);
-                table.Children.Add(rowBorder);
+                tableContainer.Children.Add(rowBorder);
             }
 
-            return table;
+            // Bottom border
+            Border bottomBorder = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
+                Height = 2,
+                CornerRadius = new CornerRadius(0, 0, 10, 10)
+            };
+            tableContainer.Children.Add(bottomBorder);
+
+            Grid container = new Grid();
+            container.Children.Add(tableContainer);
+            return container;
         }
 
-        private void AddCellText(Grid grid, string text, int column, bool isBold = false)
+        private void AddModernCell(Grid grid, string text, int column, bool isName = false, bool isCenter = false, string suffix = "", bool isBold = false)
         {
             TextBlock cellText = new TextBlock
             {
-                Text = text,
-                FontSize = 10,
-                FontWeight = isBold ? FontWeights.Bold : FontWeights.Normal,
-                Padding = new Thickness(4, 0, 4, 0),
-                TextWrapping = TextWrapping.Wrap
+                Text = text + (string.IsNullOrEmpty(suffix) ? "" : " " + suffix),
+                FontSize = isName ? 11 : 10,
+                FontWeight = isBold ? FontWeights.Bold : (isName ? FontWeights.SemiBold : FontWeights.Normal),
+                Foreground = isBold ? new SolidColorBrush(Color.FromRgb(59, 130, 246)) : new SolidColorBrush(Color.FromRgb(51, 65, 85)),
+                Padding = new Thickness(8, 0, 8, 0),
+                TextWrapping = isName ? TextWrapping.Wrap : TextWrapping.NoWrap,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextAlignment = isCenter ? TextAlignment.Center : TextAlignment.Left
             };
             Grid.SetColumn(cellText, column);
             grid.Children.Add(cellText);
         }
 
-        private Grid CreateTotalsSection()
+        private Grid CreateModernTotalsSection()
         {
-            Grid totalsGrid = new Grid
+            Border totalsBorder = new Border
             {
+                Background = new LinearGradientBrush
+                {
+                    StartPoint = new Point(0, 0),
+                    EndPoint = new Point(1, 1),
+                    GradientStops = new GradientStopCollection
+                    {
+                        new GradientStop(Color.FromRgb(239, 246, 255), 0),
+                        new GradientStop(Color.FromRgb(219, 234, 254), 1)
+                    }
+                },
+                BorderBrush = new SolidColorBrush(Color.FromRgb(147, 197, 253)),
+                BorderThickness = new Thickness(2),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(24),
                 HorizontalAlignment = HorizontalAlignment.Right,
-                Width = 300
+                MinWidth = 350
             };
 
-            totalsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            totalsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
+            StackPanel totalsPanel = new StackPanel();
 
             // Calculate totals
             decimal subtotal = 0;
@@ -484,124 +552,239 @@ namespace GestionComerce.Main.Inventory
 
             decimal grandTotal = subtotal + totalTVA;
 
-            int rowIdx = 0;
-
             if (config.ShowSubtotal)
             {
-                totalsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                AddTotalRow(totalsGrid, "Sous-total HT:", $"{subtotal:F2} DH", rowIdx++, false);
+                totalsPanel.Children.Add(CreateTotalRow("Sous-total HT:", $"{subtotal:F2} DH", false));
             }
 
             if (config.ShowTVATotal)
             {
-                totalsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                AddTotalRow(totalsGrid, "Total TVA:", $"{totalTVA:F2} DH", rowIdx++, false);
+                totalsPanel.Children.Add(CreateTotalRow("Total TVA:", $"{totalTVA:F2} DH", false));
             }
+
+            // Separator before grand total
+            Border separator = new Border
+            {
+                Height = 1,
+                Background = new SolidColorBrush(Color.FromRgb(147, 197, 253)),
+                Margin = new Thickness(0, 12, 0, 12)
+            };
+            totalsPanel.Children.Add(separator);
 
             if (config.ShowGrandTotal)
             {
-                totalsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                AddTotalRow(totalsGrid, "TOTAL TTC:", $"{grandTotal:F2} DH", rowIdx++, true);
+                totalsPanel.Children.Add(CreateTotalRow("TOTAL TTC:", $"{grandTotal:F2} DH", true));
             }
 
-            Border totalsBorder = new Border
-            {
-                BorderBrush = new SolidColorBrush(Color.FromRgb(59, 130, 246)),
-                BorderThickness = new Thickness(2),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(16),
-                Background = new SolidColorBrush(Color.FromRgb(239, 246, 255))
-            };
-            totalsBorder.Child = totalsGrid;
+            totalsBorder.Child = totalsPanel;
 
             Grid container = new Grid();
             container.Children.Add(totalsBorder);
             return container;
         }
 
-        private void AddTotalRow(Grid grid, string label, string value, int row, bool isBold)
+        private Grid CreateTotalRow(string label, string value, bool isGrandTotal)
         {
+            Grid row = new Grid
+            {
+                Margin = new Thickness(0, 4, 0, 4)
+            };
+
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
             TextBlock labelText = new TextBlock
             {
                 Text = label,
-                FontSize = isBold ? 14 : 12,
-                FontWeight = isBold ? FontWeights.Bold : FontWeights.SemiBold,
-                Margin = new Thickness(0, 4, 0, 4)
+                FontSize = isGrandTotal ? 16 : 13,
+                FontWeight = isGrandTotal ? FontWeights.Bold : FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(Color.FromRgb(30, 41, 59))
             };
-            Grid.SetRow(labelText, row);
             Grid.SetColumn(labelText, 0);
-            grid.Children.Add(labelText);
+            row.Children.Add(labelText);
 
             TextBlock valueText = new TextBlock
             {
                 Text = value,
-                FontSize = isBold ? 14 : 12,
-                FontWeight = isBold ? FontWeights.Bold : FontWeights.SemiBold,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                Margin = new Thickness(0, 4, 0, 4),
-                Foreground = isBold ? new SolidColorBrush(Color.FromRgb(59, 130, 246)) : Brushes.Black
+                FontSize = isGrandTotal ? 18 : 13,
+                FontWeight = FontWeights.Bold,
+                Foreground = isGrandTotal ?
+                    new SolidColorBrush(Color.FromRgb(59, 130, 246)) :
+                    new SolidColorBrush(Color.FromRgb(51, 65, 85))
             };
-            Grid.SetRow(valueText, row);
             Grid.SetColumn(valueText, 1);
-            grid.Children.Add(valueText);
+            row.Children.Add(valueText);
+
+            return row;
         }
 
-        private StackPanel CreateFooterSection()
+        private StackPanel CreateModernFooterSection()
         {
             StackPanel footer = new StackPanel();
 
             if (config.ShowPaymentTerms && !string.IsNullOrWhiteSpace(config.PaymentTerms))
             {
-                Border paymentBorder = new Border
-                {
-                    BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
-                    BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(8),
-                    Padding = new Thickness(16),
-                    Background = new SolidColorBrush(Color.FromRgb(248, 250, 252)),
-                    Margin = new Thickness(0, 0, 0, 12)
-                };
-
-                StackPanel paymentPanel = new StackPanel();
-                paymentPanel.Children.Add(CreateText("Conditions de paiement:", 12, true));
-                paymentPanel.Children.Add(CreateText(config.PaymentTerms, 11));
-
-                paymentBorder.Child = paymentPanel;
-                footer.Children.Add(paymentBorder);
+                footer.Children.Add(CreateFooterBox("💳 Conditions de paiement", config.PaymentTerms, "#FEF3C7", "#F59E0B"));
             }
 
             if (config.ShowNotes && !string.IsNullOrWhiteSpace(config.Notes))
             {
-                Border notesBorder = new Border
-                {
-                    BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
-                    BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(8),
-                    Padding = new Thickness(16),
-                    Background = new SolidColorBrush(Color.FromRgb(254, 252, 232))
-                };
+                if (footer.Children.Count > 0)
+                    footer.Children.Add(new Border { Height = 16 });
 
-                StackPanel notesPanel = new StackPanel();
-                notesPanel.Children.Add(CreateText("Notes / Remarques:", 12, true));
-                notesPanel.Children.Add(CreateText(config.Notes, 11));
-
-                notesBorder.Child = notesPanel;
-                footer.Children.Add(notesBorder);
+                footer.Children.Add(CreateFooterBox("📝 Notes / Remarques", config.Notes, "#FEE2E2", "#EF4444"));
             }
 
             return footer;
         }
 
-        private TextBlock CreateText(string text, double fontSize, bool isBold = false)
+        private Border CreateFooterBox(string title, string content, string bgColor, string accentColor)
         {
-            return new TextBlock
+            Border box = new Border
             {
-                Text = text,
-                FontSize = fontSize,
-                FontWeight = isBold ? FontWeights.Bold : FontWeights.Normal,
-                Margin = new Thickness(0, 0, 0, 4),
-                TextWrapping = TextWrapping.Wrap
+                Background = (Brush)new BrushConverter().ConvertFrom(bgColor),
+                BorderBrush = (Brush)new BrushConverter().ConvertFrom(accentColor),
+                BorderThickness = new Thickness(2, 2, 2, 2),
+                CornerRadius = new CornerRadius(10),
+                Padding = new Thickness(20)
             };
+
+            StackPanel panel = new StackPanel();
+
+            TextBlock titleBlock = new TextBlock
+            {
+                Text = title,
+                FontSize = 13,
+                FontWeight = FontWeights.Bold,
+                Foreground = (Brush)new BrushConverter().ConvertFrom(accentColor),
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+            panel.Children.Add(titleBlock);
+
+            TextBlock contentBlock = new TextBlock
+            {
+                Text = content,
+                FontSize = 11,
+                Foreground = new SolidColorBrush(Color.FromRgb(71, 85, 105)),
+                TextWrapping = TextWrapping.Wrap,
+                LineHeight = 18
+            };
+            panel.Children.Add(contentBlock);
+
+            box.Child = panel;
+            return box;
+        }
+
+        private Border CreatePageNumber(int pageNum, int totalPages)
+        {
+            Border pageNumBorder = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(248, 250, 252)),
+                CornerRadius = new CornerRadius(20),
+                Padding = new Thickness(16, 8, 16, 8),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 30, 0, 0)
+            };
+
+            TextBlock pageNumText = new TextBlock
+            {
+                Text = $"Page {pageNum} / {totalPages}",
+                FontSize = 11,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139))
+            };
+            pageNumBorder.Child = pageNumText;
+
+            return pageNumBorder;
+        }
+
+        private StackPanel CreateInfoRow(string label, string value)
+        {
+            StackPanel row = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(0, 2, 0, 2)
+            };
+
+            TextBlock labelBlock = new TextBlock
+            {
+                Text = label,
+                FontSize = 11,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139)),
+                Width = 80
+            };
+            row.Children.Add(labelBlock);
+
+            TextBlock valueBlock = new TextBlock
+            {
+                Text = value,
+                FontSize = 11,
+                Foreground = new SolidColorBrush(Color.FromRgb(51, 65, 85))
+            };
+            row.Children.Add(valueBlock);
+
+            return row;
+        }
+
+        private StackPanel CreateWhiteInfoRow(string label, string value)
+        {
+            StackPanel row = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(0, 4, 0, 4)
+            };
+
+            TextBlock labelBlock = new TextBlock
+            {
+                Text = label,
+                FontSize = 12,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(Color.FromArgb(200, 255, 255, 255)),
+                Width = 120
+            };
+            row.Children.Add(labelBlock);
+
+            TextBlock valueBlock = new TextBlock
+            {
+                Text = value,
+                FontSize = 12,
+                FontWeight = FontWeights.Bold,
+                Foreground = Brushes.White
+            };
+            row.Children.Add(valueBlock);
+
+            return row;
+        }
+
+        private StackPanel CreateClientInfoRow(string label, string value, bool isBold = false)
+        {
+            StackPanel row = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(0, 4, 0, 4)
+            };
+
+            TextBlock labelBlock = new TextBlock
+            {
+                Text = label,
+                FontSize = 12,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139)),
+                Width = 100
+            };
+            row.Children.Add(labelBlock);
+
+            TextBlock valueBlock = new TextBlock
+            {
+                Text = value,
+                FontSize = 12,
+                FontWeight = isBold ? FontWeights.Bold : FontWeights.Normal,
+                Foreground = new SolidColorBrush(Color.FromRgb(30, 41, 59))
+            };
+            row.Children.Add(valueBlock);
+
+            return row;
         }
 
         private string GetFamilleName(int familleId)

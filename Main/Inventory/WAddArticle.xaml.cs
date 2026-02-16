@@ -92,21 +92,41 @@ namespace GestionComerce.Main.Inventory
                 PrixMP.Text = a.PrixMP.ToString("0.00");
                 Quantite.Text = a.Quantite.ToString();
 
-                // Load new fields
+                // Load existing fields
                 Marque.Text = a.marque ?? string.Empty;
                 TVA.Text = a.tva.ToString("0.00");
                 NumeroLot.Text = a.numeroLot ?? string.Empty;
                 BonLivraison.Text = a.bonlivraison ?? string.Empty;
+                IsUnlimitedStock.IsChecked = a.IsUnlimitedStock;
 
                 // Handle nullable dates
                 if (a.Date.HasValue)
                     DateArticle.SelectedDate = a.Date.Value;
-
                 if (a.DateLivraison.HasValue)
                     DateLivraison.SelectedDate = a.DateLivraison.Value;
-
                 if (a.DateExpiration.HasValue)
                     DateExpiration.SelectedDate = a.DateExpiration.Value;
+                if (a.LastRestockDate.HasValue)
+                    LastRestockDate.SelectedDate = a.LastRestockDate.Value;
+
+                // Load NEW fields
+                PiecesPerPackage.Text = a.PiecesPerPackage.ToString();
+                SelectComboBoxItem(PackageType, a.PackageType);
+                PackageWeight.Text = a.PackageWeight.ToString("0.00");
+                PackageDimensions.Text = a.PackageDimensions ?? string.Empty;
+
+                MinimumStock.Text = a.MinimumStock.ToString();
+                MaximumStock.Text = a.MaximumStock.ToString();
+                StorageLocation.Text = a.StorageLocation ?? string.Empty;
+                SKU.Text = a.SKU ?? string.Empty;
+                Description.Text = a.Description ?? string.Empty;
+                IsPerishable.IsChecked = a.IsPerishable;
+                SelectComboBoxItem(UnitOfMeasure, a.UnitOfMeasure);
+                PrixGros.Text = a.PrixGros.ToString("0.00");
+                MinQuantityForGros.Text = a.MinQuantityForGros.ToString();
+                CountryOfOrigin.Text = a.CountryOfOrigin ?? string.Empty;
+                Manufacturer.Text = a.Manufacturer ?? string.Empty;
+                Notes.Text = a.Notes ?? string.Empty;
 
                 // Load image if exists
                 if (a.ArticleImage != null && a.ArticleImage.Length > 0)
@@ -176,7 +196,19 @@ namespace GestionComerce.Main.Inventory
                 AjouterFournisseur.Visibility = Visibility.Collapsed;
             }
         }
+        private void SelectComboBoxItem(ComboBox comboBox, string value)
+        {
+            if (string.IsNullOrEmpty(value)) return;
 
+            foreach (ComboBoxItem item in comboBox.Items)
+            {
+                if (item.Content.ToString() == value)
+                {
+                    comboBox.SelectedItem = item;
+                    break;
+                }
+            }
+        }
         private void SelectImageButton_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog openFileDialog = new OpenFileDialog
@@ -572,6 +604,7 @@ namespace GestionComerce.Main.Inventory
             return true;
         }
 
+        // Update the PopulateArticleFromForm method
         private void PopulateArticleFromForm()
         {
             a.Code = Convert.ToInt64(Code.Text);
@@ -580,20 +613,38 @@ namespace GestionComerce.Main.Inventory
             a.PrixAchat = Convert.ToDecimal(PrixA.Text);
             a.PrixMP = Convert.ToDecimal(PrixMP.Text);
             a.Quantite = Convert.ToInt32(Quantite.Text);
-
-            // ADD THIS LINE: Copy the selected image to the article
             a.ArticleImage = selectedImageBytes;
 
-            // New fields
+            // Existing fields
             a.marque = string.IsNullOrWhiteSpace(Marque.Text) ? null : Marque.Text;
             a.tva = string.IsNullOrWhiteSpace(TVA.Text) ? 0 : Convert.ToDecimal(TVA.Text);
             a.numeroLot = string.IsNullOrWhiteSpace(NumeroLot.Text) ? null : NumeroLot.Text;
             a.bonlivraison = string.IsNullOrWhiteSpace(BonLivraison.Text) ? null : BonLivraison.Text;
-
-            // Dates - can be null
             a.Date = DateArticle.SelectedDate;
             a.DateLivraison = DateLivraison.SelectedDate;
             a.DateExpiration = DateExpiration.SelectedDate;
+            a.IsUnlimitedStock = IsUnlimitedStock.IsChecked ?? false;
+
+            // NEW PACKAGING FIELDS
+            a.PiecesPerPackage = string.IsNullOrWhiteSpace(PiecesPerPackage.Text) ? 1 : Convert.ToInt32(PiecesPerPackage.Text);
+            a.PackageType = (PackageType.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            a.PackageWeight = string.IsNullOrWhiteSpace(PackageWeight.Text) ? 0 : Convert.ToDecimal(PackageWeight.Text);
+            a.PackageDimensions = string.IsNullOrWhiteSpace(PackageDimensions.Text) ? null : PackageDimensions.Text;
+
+            // NEW INVENTORY MANAGEMENT FIELDS
+            a.MinimumStock = string.IsNullOrWhiteSpace(MinimumStock.Text) ? 0 : Convert.ToInt32(MinimumStock.Text);
+            a.MaximumStock = string.IsNullOrWhiteSpace(MaximumStock.Text) ? 0 : Convert.ToInt32(MaximumStock.Text);
+            a.StorageLocation = string.IsNullOrWhiteSpace(StorageLocation.Text) ? null : StorageLocation.Text;
+            a.SKU = string.IsNullOrWhiteSpace(SKU.Text) ? null : SKU.Text;
+            a.Description = string.IsNullOrWhiteSpace(Description.Text) ? null : Description.Text;
+            a.IsPerishable = IsPerishable.IsChecked ?? false;
+            a.UnitOfMeasure = (UnitOfMeasure.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Pièce";
+            a.PrixGros = string.IsNullOrWhiteSpace(PrixGros.Text) ? 0 : Convert.ToDecimal(PrixGros.Text);
+            a.MinQuantityForGros = string.IsNullOrWhiteSpace(MinQuantityForGros.Text) ? 0 : Convert.ToInt32(MinQuantityForGros.Text);
+            a.CountryOfOrigin = string.IsNullOrWhiteSpace(CountryOfOrigin.Text) ? null : CountryOfOrigin.Text;
+            a.Manufacturer = string.IsNullOrWhiteSpace(Manufacturer.Text) ? null : Manufacturer.Text;
+            a.LastRestockDate = LastRestockDate.SelectedDate;
+            a.Notes = string.IsNullOrWhiteSpace(Notes.Text) ? null : Notes.Text;
 
             foreach (Famille f in lf)
                 if (f.FamilleName == FamilliesList.SelectedItem)

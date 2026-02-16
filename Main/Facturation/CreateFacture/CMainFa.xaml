@@ -283,6 +283,7 @@
             <StackPanel>
 
                 <!-- User Information Section -->
+                <!-- User Information Section -->
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <Grid Margin="0,0,0,20">
@@ -292,24 +293,24 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Background="#DBEAFE" 
-                                        CornerRadius="10" 
-                                        Padding="10"
-                                        Margin="0,0,12,0"
-                                        Grid.Column="0">
+                        CornerRadius="10" 
+                        Padding="10"
+                        Margin="0,0,12,0"
+                        Grid.Column="0">
                                     <TextBlock Text="👤" FontSize="20"/>
                                 </Border>
                                 <TextBlock Text="Informations de l'Utilisateur" 
-                                           Style="{StaticResource SectionTitle}"
-                                           VerticalAlignment="Center"
-                                           Margin="0"
-                                           Grid.Column="1"/>
+                           Style="{StaticResource SectionTitle}"
+                           VerticalAlignment="Center"
+                           Margin="0"
+                           Grid.Column="1"/>
                             </Grid>
                             <Button Content="Sauvegarder"
-                                    Style="{StaticResource ModernButtonStyle}"
-                                    Background="{StaticResource SuccessBrush}"
-                                    Foreground="White"
-                                    HorizontalAlignment="Right"
-                                    Click="Button_Click"/>
+                    Style="{StaticResource ModernButtonStyle}"
+                    Background="{StaticResource SuccessBrush}"
+                    Foreground="White"
+                    HorizontalAlignment="Right"
+                    Click="Button_Click"/>
                         </Grid>
 
                         <!-- Row 1: Name | ICE | VAT -->
@@ -320,26 +321,26 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="Nom de l'Entreprise" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="Nom de l'Entreprise *" Style="{StaticResource FieldLabel}"/>
                                 <TextBox x:Name="txtUserName" 
-                                         Style="{StaticResource ModernTextBox}" 
-                                         MaxLength="50"/>
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="100"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="8,0">
-                                <TextBlock Text="Numéro ICE" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="Numéro ICE *" Style="{StaticResource FieldLabel}"/>
                                 <TextBox x:Name="txtUserICE" 
-                                         Style="{StaticResource ModernTextBox}" 
-                                         MaxLength="15"/>
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="15"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2" Margin="8,0,0,0">
-                                <TextBlock Text="Numéro VAT" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="Numéro TVA" Style="{StaticResource FieldLabel}"/>
                                 <TextBox x:Name="txtUserVAT" 
-                                         Style="{StaticResource ModernTextBox}" 
-                                         MaxLength="15"/>
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="15"/>
                             </StackPanel>
                         </Grid>
 
-                        <!-- Row 2: Telephone | Etat Juridique | ID de Société -->
+                        <!-- Row 2: IF | RC | TP -->
                         <Grid Margin="0,0,0,18">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -347,74 +348,198 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="Téléphone" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="Identifiant Fiscal (IF)" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserIF" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="50"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="8,0">
+                                <TextBlock Text="Registre de Commerce (RC)" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserRC" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="50"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                                <TextBlock Text="Taxe Professionnelle (TP)" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserTP" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="50"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Row 3: CNSS | Patente | Capital -->
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="Numéro CNSS" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserCNSS" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="50"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="8,0">
+                                <TextBlock Text="Numéro de Patente" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserPatente" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="50"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                                <TextBlock Text="Capital Social" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserCapital" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="50"
+                         Text=""/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Row 4: Telephone | Fax | Email -->
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="Téléphone *" Style="{StaticResource FieldLabel}"/>
                                 <TextBox x:Name="txtUserPhone" 
-                                         Style="{StaticResource ModernTextBox}" 
-                                         MaxLength="15"/>
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="15"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="8,0">
+                                <TextBlock Text="Fax" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserFax" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="20"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                                <TextBlock Text="Email Professionnel" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserEmail" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="100"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Row 5: Site Web | État Juridique | ID de Société -->
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="Site Web" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserSiteWeb" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="200"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="8,0">
                                 <TextBlock Text="État Juridique" Style="{StaticResource FieldLabel}"/>
                                 <TextBox x:Name="txtUserEtatJuridique" 
-                                         Style="{StaticResource ModernTextBox}" 
-                                         MaxLength="30"/>
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="30"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2" Margin="8,0,0,0">
                                 <TextBlock Text="ID de Société" Style="{StaticResource FieldLabel}"/>
                                 <TextBox x:Name="txtUserIdSociete" 
-                                         Style="{StaticResource ModernTextBox}" 
-                                         MaxLength="25"/>
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="25"/>
                             </StackPanel>
                         </Grid>
 
-                        <!-- Row 3: Siège d'Entreprise | Logo -->
+                        <!-- Row 6: RIB | Bank Name | Agency Code -->
                         <Grid Margin="0,0,0,18">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="RIB (24 chiffres)" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserRIB" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="24"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="8,0">
+                                <TextBlock Text="Nom de la Banque" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserBankName" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="100"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                                <TextBlock Text="Code Agence" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserAgencyCode" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="50"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Row 7: Ville | Code Postal | Siège d'Entreprise -->
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="Ville" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserVille" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="100"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="8,0">
+                                <TextBlock Text="Code Postal" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtUserCodePostal" 
+                         Style="{StaticResource ModernTextBox}" 
+                         MaxLength="10"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="8,0,0,0">
                                 <TextBlock Text="Siège d'Entreprise" Style="{StaticResource FieldLabel}"/>
                                 <ComboBox x:Name="cmbUserSiegeEntreprise" 
-                                          Style="{StaticResource ModernComboBox}"
-                                          SelectedIndex="0">
+                          Style="{StaticResource ModernComboBox}"
+                          SelectedIndex="0">
                                     <ComboBoxItem Content="National"/>
                                     <ComboBoxItem Content="International"/>
                                 </ComboBox>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                <TextBlock Text="Logo de l'Entreprise" Style="{StaticResource FieldLabel}"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="txtLogoPath" 
-                                             Grid.Column="0"
-                                             Style="{StaticResource ModernTextBox}"
-                                             IsReadOnly="True"
-                                             Background="#F8FAFC"/>
-                                    <Button Grid.Column="1" 
-                                            x:Name="btnBrowseLogo" 
-                                            Content="📁 Parcourir" 
-                                            Style="{StaticResource ModernButtonStyle}"
-                                            Background="{StaticResource PrimaryBrush}" 
-                                            Foreground="White"
-                                            Margin="12,0,0,0"
-                                            Click="BtnBrowseLogo_Click"/>
-                                </Grid>
-                            </StackPanel>
                         </Grid>
 
-                        <!-- Row 4: Address (Full Width) -->
-                        <StackPanel>
-                            <TextBlock Text="Adresse Complète" Style="{StaticResource FieldLabel}"/>
+                        <!-- Row 8: Address (Full Width) -->
+                        <StackPanel Margin="0,0,0,18">
+                            <TextBlock Text="Adresse Complète *" Style="{StaticResource FieldLabel}"/>
                             <TextBox x:Name="txtUserAddress" 
-                                     MaxLength="100"
-                                     Style="{StaticResource ModernTextBox}"
-                                     Height="90"
-                                     TextWrapping="Wrap"
-                                     AcceptsReturn="True"
-                                     VerticalContentAlignment="Top"/>
+                     MaxLength="200"
+                     Style="{StaticResource ModernTextBox}"
+                     Height="90"
+                     TextWrapping="Wrap"
+                     AcceptsReturn="True"
+                     VerticalContentAlignment="Top"/>
+                        </StackPanel>
+
+                        <!-- Row 9: Logo (Full Width) -->
+                        <StackPanel>
+                            <TextBlock Text="Logo de l'Entreprise" Style="{StaticResource FieldLabel}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="txtLogoPath" 
+                         Grid.Column="0"
+                         Style="{StaticResource ModernTextBox}"
+                         IsReadOnly="True"
+                         Background="#F8FAFC"/>
+                                <Button Grid.Column="1" 
+                        x:Name="btnBrowseLogo" 
+                        Content="📁 Parcourir" 
+                        Style="{StaticResource ModernButtonStyle}"
+                        Background="{StaticResource PrimaryBrush}" 
+                        Foreground="White"
+                        Margin="12,0,0,0"
+                        Click="BtnBrowseLogo_Click"/>
+                            </Grid>
                         </StackPanel>
                     </StackPanel>
                 </Border>

@@ -63,6 +63,11 @@ namespace GestionComerce.Main.Vente
             _familles = familles;
             _fournisseurs = fournisseurs;
 
+            // Set window to maximized state for better visibility
+            this.WindowState = WindowState.Maximized;
+            this.MinWidth = 1200;
+            this.MinHeight = 700;
+
             PaymentMethodText.Text = paymentMethod;
 
             // Set payment type label
@@ -170,34 +175,173 @@ namespace GestionComerce.Main.Vente
                 BorderBrush = (SolidColorBrush)FindResource("BorderLight"),
                 BorderThickness = new Thickness(1, 1, 1, 1),
                 CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(16, 12, 16, 12),
-                Margin = new Thickness(0, 0, 0, 8)
+                Padding = new Thickness(16, 16, 16, 16),
+                Margin = new Thickness(0, 0, 0, 12)
             };
 
-            var grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 200 });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(100) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80) });
+            // Main container with two rows: Info row and Controls row
+            var mainGrid = new Grid();
+            mainGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            mainGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(12) }); // Spacer
+            mainGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            // ===== TOP ROW: Article Information =====
+            var infoGrid = new Grid();
+            infoGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star), MinWidth = 250 }); // Name & Details
+            infoGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 180 }); // Stock & Package Info
+            infoGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 180 }); // Codes & Additional Info
+            Grid.SetRow(infoGrid, 0);
+
+            // Left column: Article Name and Basic Details
+            var leftPanel = new StackPanel { Orientation = Orientation.Vertical };
 
             var nameText = new TextBlock
             {
                 Text = item.Article.ArticleName,
-                FontSize = 13,
-                FontWeight = FontWeights.SemiBold,
+                FontSize = 15,
+                FontWeight = FontWeights.Bold,
                 Foreground = (SolidColorBrush)FindResource("TextPrimary"),
-                VerticalAlignment = VerticalAlignment.Center,
-                TextWrapping = TextWrapping.Wrap
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 6)
             };
-            Grid.SetColumn(nameText, 0);
+            leftPanel.Children.Add(nameText);
+
+            // Article details
+            var detailsPanel = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(0, 4, 0, 0) };
+
+            if (!string.IsNullOrWhiteSpace(item.Article.marque))
+            {
+                detailsPanel.Children.Add(CreateInfoText($"Marque: {item.Article.marque}", 11));
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.Article.Description))
+            {
+                var descText = item.Article.Description.Length > 80
+                    ? item.Article.Description.Substring(0, 80) + "..."
+                    : item.Article.Description;
+                detailsPanel.Children.Add(CreateInfoText(descText, 11, true));
+            }
+
+            if (item.Article.DateExpiration.HasValue)
+            {
+                var expiryDays = (item.Article.DateExpiration.Value - DateTime.Now).Days;
+                var expiryText = $"Expiration: {item.Article.DateExpiration.Value:dd/MM/yyyy}";
+                var expiryColor = expiryDays < 30 ? new SolidColorBrush(Color.FromRgb(239, 68, 68)) :
+                                 expiryDays < 90 ? new SolidColorBrush(Color.FromRgb(245, 158, 11)) :
+                                 (SolidColorBrush)FindResource("TextSecondary");
+                detailsPanel.Children.Add(CreateInfoText(expiryText, 11, false, expiryColor));
+            }
+
+            leftPanel.Children.Add(detailsPanel);
+            Grid.SetColumn(leftPanel, 0);
+
+            // Middle column: Stock & Package Information
+            var middlePanel = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(16, 0, 0, 0) };
+
+            // Stock info with visual indicator
+            var stockPanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
+            var stockLabel = new TextBlock
+            {
+                Text = "Stock: ",
+                FontSize = 11,
+                Foreground = (SolidColorBrush)FindResource("TextSecondary")
+            };
+            var stockValue = new TextBlock
+            {
+                Text = item.Article.GetStockDisplayString(),
+                FontSize = 11,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = item.Article.IsLowStock() ? new SolidColorBrush(Color.FromRgb(239, 68, 68)) :
+                            item.Article.IsOverstock() ? new SolidColorBrush(Color.FromRgb(245, 158, 11)) :
+                            new SolidColorBrush(Color.FromRgb(34, 197, 94))
+            };
+            stockPanel.Children.Add(stockLabel);
+            stockPanel.Children.Add(stockValue);
+            middlePanel.Children.Add(stockPanel);
+
+            // Package information
+            if (item.Article.PiecesPerPackage > 1)
+            {
+                var packagesNeeded = (int)Math.Ceiling((double)item.Quantity / item.Article.PiecesPerPackage);
+                middlePanel.Children.Add(CreateInfoText($"📦 {item.Article.PiecesPerPackage} pcs/paquet", 11));
+                middlePanel.Children.Add(CreateInfoText($"Paquets: {packagesNeeded}", 11, false, new SolidColorBrush(Color.FromRgb(59, 130, 246))));
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.Article.PackageType))
+            {
+                middlePanel.Children.Add(CreateInfoText($"Type: {item.Article.PackageType}", 11));
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.Article.UnitOfMeasure) && item.Article.UnitOfMeasure != "piece")
+            {
+                middlePanel.Children.Add(CreateInfoText($"Unité: {item.Article.UnitOfMeasure}", 11));
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.Article.StorageLocation))
+            {
+                middlePanel.Children.Add(CreateInfoText($"📍 {item.Article.StorageLocation}", 11));
+            }
+
+            Grid.SetColumn(middlePanel, 1);
+
+            // Right column: Codes & Additional Info
+            var rightPanel = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(16, 0, 0, 0) };
+
+            if (item.Article.Code > 0)
+            {
+                rightPanel.Children.Add(CreateInfoText($"Code-barres: {item.Article.Code}", 11, false, new SolidColorBrush(Color.FromRgb(59, 130, 246))));
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.Article.SKU))
+            {
+                rightPanel.Children.Add(CreateInfoText($"SKU: {item.Article.SKU}", 11));
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.Article.numeroLot))
+            {
+                rightPanel.Children.Add(CreateInfoText($"Lot: {item.Article.numeroLot}", 11));
+            }
+
+            if (item.Article.tva > 0)
+            {
+                rightPanel.Children.Add(CreateInfoText($"TVA: {item.Article.tva}%", 11));
+            }
+
+            // Wholesale price info
+            if (item.Article.MinQuantityForGros > 0 && item.Article.PrixGros > 0)
+            {
+                var isWholesale = item.Quantity >= item.Article.MinQuantityForGros;
+                if (isWholesale)
+                {
+                    rightPanel.Children.Add(CreateInfoText($"💰 Prix Gros actif!", 11, false, new SolidColorBrush(Color.FromRgb(34, 197, 94))));
+                }
+                else
+                {
+                    rightPanel.Children.Add(CreateInfoText($"Prix Gros: {item.Article.MinQuantityForGros}+ unités", 10, true));
+                }
+            }
+
+            Grid.SetColumn(rightPanel, 2);
+
+            infoGrid.Children.Add(leftPanel);
+            infoGrid.Children.Add(middlePanel);
+            infoGrid.Children.Add(rightPanel);
+
+            // ===== BOTTOM ROW: Controls (Price, Qty, Discount, Total, Delete) =====
+            var controlsGrid = new Grid();
+            controlsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(140) }); // Price
+            controlsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) }); // Quantity
+            controlsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) }); // Discount
+            controlsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); // Spacer
+            controlsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(140) }); // Total
+            controlsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(50) }); // Delete
+            Grid.SetRow(controlsGrid, 2);
 
             // Create totalText first so it can be referenced
             var totalText = new TextBlock
             {
-                Text = item.Total.ToString("F2"),
-                FontSize = 14,
+                Text = item.Total.ToString("F2") + " DH",
+                FontSize = 16,
                 FontWeight = FontWeights.Bold,
                 Foreground = (SolidColorBrush)FindResource("PrimaryBlue"),
                 VerticalAlignment = VerticalAlignment.Center,
@@ -205,123 +349,103 @@ namespace GestionComerce.Main.Vente
             };
             Grid.SetColumn(totalText, 4);
 
-            var priceTextBox = new TextBox
+            // Price input
+            var pricePanel = CreateControlPanel("Prix Unit.", priceTextBox =>
             {
-                Text = item.PrixUnitaire.ToString("F2"),
-                Height = 36,
-                FontSize = 13,
-                TextAlignment = TextAlignment.Right,
-                VerticalContentAlignment = VerticalAlignment.Center,
-                Background = Brushes.White,
-                BorderBrush = (SolidColorBrush)FindResource("BorderLight"),
-                BorderThickness = new Thickness(1, 1, 1, 1),
-                Padding = new Thickness(8, 6, 8, 6),
-                Margin = new Thickness(8, 0, 8, 0)
-            };
-            priceTextBox.TextChanged += (s, e) =>
-            {
-                if (decimal.TryParse(priceTextBox.Text, out decimal newPrice) && newPrice >= 0)
+                priceTextBox.Text = item.PrixUnitaire.ToString("F2");
+                priceTextBox.TextChanged += (s, e) =>
                 {
-                    item.Article.PrixVente = newPrice;
-                    totalText.Text = item.Total.ToString("F2");
-                    UpdateSummary();
-                }
-            };
-            Grid.SetColumn(priceTextBox, 1);
-
-            var qtyTextBox = new TextBox
-            {
-                Text = item.Quantity.ToString(),
-                Height = 36,
-                FontSize = 13,
-                TextAlignment = TextAlignment.Center,
-                VerticalContentAlignment = VerticalAlignment.Center,
-                Background = Brushes.White,
-                BorderBrush = (SolidColorBrush)FindResource("BorderLight"),
-                BorderThickness = new Thickness(1, 1, 1, 1),
-                Padding = new Thickness(8, 6, 8, 6),
-                Margin = new Thickness(8, 0, 8, 0)
-            };
-            qtyTextBox.TextChanged += (s, e) =>
-            {
-                if (int.TryParse(qtyTextBox.Text, out int newQty) && newQty > 0)
-                {
-                    if (newQty <= item.Article.Quantite)
+                    if (decimal.TryParse(priceTextBox.Text, out decimal newPrice) && newPrice >= 0)
                     {
-                        item.Quantity = newQty;
+                        item.Article.PrixVente = newPrice;
+                        totalText.Text = item.Total.ToString("F2") + " DH";
                         UpdateSummary();
                     }
-                    else
-                    {
-                        MessageBox.Show($"Quantité disponible: {item.Article.Quantite}", "Stock Insuffisant", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        qtyTextBox.Text = item.Quantity.ToString();
-                    }
-                }
-            };
-            Grid.SetColumn(qtyTextBox, 2);
+                };
+            });
+            Grid.SetColumn(pricePanel, 0);
 
-            var discountTextBox = new TextBox
+            // Quantity input
+            var qtyPanel = CreateControlPanel("Quantité", qtyTextBox =>
             {
-                Text = item.DiscountPercent.ToString("F2"),
-                Height = 36,
-                FontSize = 13,
-                TextAlignment = TextAlignment.Center,
-                VerticalContentAlignment = VerticalAlignment.Center,
-                Background = Brushes.White,
-                BorderBrush = (SolidColorBrush)FindResource("BorderLight"),
-                BorderThickness = new Thickness(1, 1, 1, 1),
-                Padding = new Thickness(8, 6, 8, 6),
-                Margin = new Thickness(8, 0, 8, 0)
-            };
-            discountTextBox.TextChanged += (s, e) =>
-            {
-                // If empty or whitespace, set to 0
-                if (string.IsNullOrWhiteSpace(discountTextBox.Text))
+                qtyTextBox.Text = item.Quantity.ToString();
+                qtyTextBox.TextAlignment = TextAlignment.Center;
+                qtyTextBox.TextChanged += (s, e) =>
                 {
-                    item.DiscountPercent = 0;
-                    discountTextBox.Text = "0";
-                    UpdateSummary();
-                    return;
-                }
+                    if (int.TryParse(qtyTextBox.Text, out int newQty) && newQty > 0)
+                    {
+                        if (item.Article.IsUnlimitedStock || newQty <= item.Article.Quantite)
+                        {
+                            item.Quantity = newQty;
+                            totalText.Text = item.Total.ToString("F2") + " DH";
+                            UpdateSummary();
+                        }
+                        else
+                        {
+                            MessageBox.Show($"Quantité disponible: {item.Article.Quantite}", "Stock Insuffisant", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            qtyTextBox.Text = item.Quantity.ToString();
+                        }
+                    }
+                };
+            });
+            Grid.SetColumn(qtyPanel, 1);
 
-                if (decimal.TryParse(discountTextBox.Text, out decimal newDiscount))
+            // Discount input
+            var discountPanel = CreateControlPanel("Remise %", discountTextBox =>
+            {
+                discountTextBox.Text = item.DiscountPercent.ToString("F2");
+                discountTextBox.TextAlignment = TextAlignment.Center;
+                discountTextBox.TextChanged += (s, e) =>
                 {
-                    if (newDiscount >= 0 && newDiscount <= 100)
+                    if (string.IsNullOrWhiteSpace(discountTextBox.Text))
                     {
-                        item.DiscountPercent = newDiscount;
-                        UpdateSummary();
-                    }
-                    else if (newDiscount > 100)
-                    {
-                        // If greater than 100, reset to 100
-                        item.DiscountPercent = 100;
-                        discountTextBox.Text = "100";
-                        UpdateSummary();
-                    }
-                    else
-                    {
-                        // If negative, reset to 0
                         item.DiscountPercent = 0;
                         discountTextBox.Text = "0";
+                        totalText.Text = item.Total.ToString("F2") + " DH";
                         UpdateSummary();
+                        return;
                     }
-                }
-            };
-            Grid.SetColumn(discountTextBox, 3);
 
-            // totalText is already created above, no need to create it again
+                    if (decimal.TryParse(discountTextBox.Text, out decimal newDiscount))
+                    {
+                        if (newDiscount >= 0 && newDiscount <= 100)
+                        {
+                            item.DiscountPercent = newDiscount;
+                            totalText.Text = item.Total.ToString("F2") + " DH";
+                            UpdateSummary();
+                        }
+                        else if (newDiscount > 100)
+                        {
+                            item.DiscountPercent = 100;
+                            discountTextBox.Text = "100";
+                            totalText.Text = item.Total.ToString("F2") + " DH";
+                            UpdateSummary();
+                        }
+                        else
+                        {
+                            item.DiscountPercent = 0;
+                            discountTextBox.Text = "0";
+                            totalText.Text = item.Total.ToString("F2") + " DH";
+                            UpdateSummary();
+                        }
+                    }
+                };
+            });
+            Grid.SetColumn(discountPanel, 2);
 
+            // Delete button
             var deleteButton = new Button
             {
                 Content = "🗑️",
-                FontSize = 16,
-                Width = 36,
-                Height = 36,
+                FontSize = 18,
+                Width = 42,
+                Height = 42,
                 Background = new SolidColorBrush(Color.FromRgb(254, 226, 226)),
                 BorderBrush = new SolidColorBrush(Color.FromRgb(239, 68, 68)),
-                BorderThickness = new Thickness(1, 1, 1, 1),
+                BorderThickness = new Thickness(1),
                 Cursor = System.Windows.Input.Cursors.Hand,
-                HorizontalAlignment = HorizontalAlignment.Center
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
             };
             deleteButton.Click += (s, e) =>
             {
@@ -337,15 +461,61 @@ namespace GestionComerce.Main.Vente
             };
             Grid.SetColumn(deleteButton, 5);
 
-            grid.Children.Add(nameText);
-            grid.Children.Add(priceTextBox);
-            grid.Children.Add(qtyTextBox);
-            grid.Children.Add(discountTextBox);
-            grid.Children.Add(totalText);
-            grid.Children.Add(deleteButton);
+            controlsGrid.Children.Add(pricePanel);
+            controlsGrid.Children.Add(qtyPanel);
+            controlsGrid.Children.Add(discountPanel);
+            controlsGrid.Children.Add(totalText);
+            controlsGrid.Children.Add(deleteButton);
 
-            border.Child = grid;
+            mainGrid.Children.Add(infoGrid);
+            mainGrid.Children.Add(controlsGrid);
+
+            border.Child = mainGrid;
             return border;
+        }
+
+        private TextBlock CreateInfoText(string text, double fontSize, bool isItalic = false, SolidColorBrush customColor = null)
+        {
+            return new TextBlock
+            {
+                Text = text,
+                FontSize = fontSize,
+                FontStyle = isItalic ? FontStyles.Italic : FontStyles.Normal,
+                Foreground = customColor ?? (SolidColorBrush)FindResource("TextSecondary"),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 2, 0, 2)
+            };
+        }
+
+        private StackPanel CreateControlPanel(string label, Action<TextBox> configureTextBox)
+        {
+            var panel = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(0, 0, 8, 0) };
+
+            var labelText = new TextBlock
+            {
+                Text = label,
+                FontSize = 10,
+                Foreground = (SolidColorBrush)FindResource("TextSecondary"),
+                Margin = new Thickness(0, 0, 0, 4)
+            };
+            panel.Children.Add(labelText);
+
+            var textBox = new TextBox
+            {
+                Height = 40,
+                FontSize = 13,
+                TextAlignment = TextAlignment.Right,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Background = Brushes.White,
+                BorderBrush = (SolidColorBrush)FindResource("BorderLight"),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(10, 8, 10, 8)
+            };
+
+            configureTextBox(textBox);
+            panel.Children.Add(textBox);
+
+            return panel;
         }
 
         private void UpdateSummary()

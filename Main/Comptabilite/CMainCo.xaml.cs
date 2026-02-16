@@ -1,20 +1,12 @@
 ﻿using GestionComerce;
-using Superete.Main.Comptabilite.Graphes;
+using GestionComerce.Main;
 using GestionComerce.Main.ProjectManagment;
+using Superete.Main.Comptabilite.Graphes;
+using Superete.Main.Comptabilite.Views;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Superete.Main.Comptabilite
 {
@@ -31,14 +23,60 @@ namespace Superete.Main.Comptabilite
             InitializeComponent();
             this.u = u;
             this.main = main;
-            // Set initial selection
-            SetSelectedButtonStyle(GraphesButton);
-            LoadGraphes();
+
+            // Set initial selection - Dashboard
+            SetSelectedButtonStyle(DashboardButton);
+            LoadDashboard();
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
             main.load_main(u);
+        }
+
+        private void Dashboard_Click(object sender, RoutedEventArgs e)
+        {
+            ResetButtonStyles();
+            SetSelectedButtonStyle((Button)sender);
+            LoadDashboard();
+        }
+
+        private void Journal_Click(object sender, RoutedEventArgs e)
+        {
+            ResetButtonStyles();
+            SetSelectedButtonStyle((Button)sender);
+            MainContentArea.Content = new JournalGeneralView(u);
+        }
+
+        private void GrandLivre_Click(object sender, RoutedEventArgs e)
+        {
+            ResetButtonStyles();
+            SetSelectedButtonStyle((Button)sender);
+            MainContentArea.Content = new GrandLivreView(u);
+        }
+
+        private void PlanComptable_Click(object sender, RoutedEventArgs e)
+        {
+            ResetButtonStyles();
+            SetSelectedButtonStyle((Button)sender);
+            // TODO: Create PlanComptableView later
+            MessageBox.Show("Plan Comptable - En développement", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void Bilan_Click(object sender, RoutedEventArgs e)
+        {
+            ResetButtonStyles();
+            SetSelectedButtonStyle((Button)sender);
+            // TODO: Create BilanView later
+            MessageBox.Show("Bilan - En développement", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void CPC_Click(object sender, RoutedEventArgs e)
+        {
+            ResetButtonStyles();
+            SetSelectedButtonStyle((Button)sender);
+            // TODO: Create CPCView later
+            MessageBox.Show("CPC - En développement", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void Graphes_Click(object sender, RoutedEventArgs e)
@@ -79,17 +117,14 @@ namespace Superete.Main.Comptabilite
         private void AI_Click(object sender, RoutedEventArgs e)
         {
             ResetButtonStyles();
-            // AI button keeps its own gradient style, so we don't call SetSelectedButtonStyle
-            // TODO: Add your AI content here
-            // MainContentArea.Content = new AIControl();
+            // AI button keeps its own gradient style
+            MessageBox.Show("Fonctionnalité IA en cours de développement", "Assistant IA",
+                MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
-        private void Expectation_Click(object sender, RoutedEventArgs e)
+        private void LoadDashboard()
         {
-            ResetButtonStyles();
-            SetSelectedButtonStyle((Button)sender);
-            // TODO: Add your Expectation content here
-            // MainContentArea.Content = new ExpectationControl();
+            MainContentArea.Content = new DashboardFinancierView(u);
         }
 
         private void LoadGraphes()
@@ -104,13 +139,17 @@ namespace Superete.Main.Comptabilite
 
         private void ResetButtonStyles()
         {
-            // Reset all menu buttons to default transparent style
+            ResetButton(DashboardButton);
+            ResetButton(JournalButton);
+            ResetButton(GrandLivreButton);
+            ResetButton(PlanComptableButton);
+            ResetButton(BilanButton);
+            ResetButton(CPCButton);
             ResetButton(GraphesButton);
-            ResetButton(GestionEmployesButton); // ← THIS WAS MISSING!
+            ResetButton(GestionEmployesButton);
             ResetButton(SalaireButton);
             ResetButton(RapportButton);
             ResetButton(ExpensesButton);
-            ResetButton(ExpectationButton);
             // AI button keeps its gradient style
         }
 
@@ -126,7 +165,7 @@ namespace Superete.Main.Comptabilite
             // Don't change AI button style
             if (button == AIButton) return;
 
-            // Simple, clean selected style - light gray background with darker text
+            // Selected style - light blue background with darker text
             button.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F1F5F9"));
             button.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E293B"));
             button.FontWeight = FontWeights.SemiBold;

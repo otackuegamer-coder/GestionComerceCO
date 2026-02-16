@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Ajouter un Article"
-        Width="1100" Height="700"
+        Width="1400" Height="900"
         ResizeMode="NoResize"
         Background="Transparent"
         WindowStyle="None"
@@ -39,10 +39,10 @@
         <!-- Section Title Style -->
         <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
-            <Setter Property="Margin" Value="0,0,0,16"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBlue}"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
         </Style>
 
         <!-- Label Style -->
@@ -54,7 +54,6 @@
         </Style>
 
         <!-- Modern TextBox Style -->
-        <!-- Modern TextBox Style - FIXED -->
         <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
             <Setter Property="Height" Value="44"/>
             <Setter Property="Padding" Value="14,0"/>
@@ -64,23 +63,23 @@
             <Setter Property="Foreground" Value="Black"/>
             <Setter Property="BorderBrush" Value="#E2E8F0"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,20"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
                         <Border x:Name="border"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="10">
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10">
                             <Grid>
                                 <ScrollViewer x:Name="PART_ContentHost" 
-                                      Focusable="False"
-                                      HorizontalScrollBarVisibility="Hidden"
-                                      VerticalScrollBarVisibility="Hidden"
-                                      Padding="{TemplateBinding Padding}"
-                                      VerticalAlignment="Center"/>
+                                              Focusable="False"
+                                              HorizontalScrollBarVisibility="Hidden"
+                                              VerticalScrollBarVisibility="Hidden"
+                                              Padding="{TemplateBinding Padding}"
+                                              VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -118,7 +117,7 @@
             <Setter Property="Background" Value="{StaticResource SurfaceWhite}"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderLight}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,20"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
         </Style>
 
         <!-- Modern ComboBox Style -->
@@ -130,7 +129,16 @@
             <Setter Property="Background" Value="{StaticResource SurfaceWhite}"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderLight}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,20"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
+
+        <!-- Modern CheckBox Style -->
+        <Style x:Key="ModernCheckBoxStyle" TargetType="CheckBox">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
         <!-- Icon Button Style -->
@@ -182,7 +190,7 @@
                         <Border Background="{TemplateBinding Background}"
                                 CornerRadius="8">
                             <ContentPresenter HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"/>
+                                              VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -269,6 +277,16 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <!-- Section Card Style -->
+        <Style x:Key="SectionCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#FAFBFC"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderLight}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="24"/>
+            <Setter Property="Margin" Value="0,0,0,24"/>
+        </Style>
     </Window.Resources>
 
     <Border Padding="0" Margin="20"
@@ -315,225 +333,455 @@
                           Padding="32,24">
                 <StackPanel>
                     <!-- Essential Information Section -->
-                    <TextBlock Text="Informations Essentielles" 
-                               Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource SectionCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="📋 Informations Essentielles" 
+                                       Style="{StaticResource SectionTitleStyle}"/>
 
-                    <Grid Margin="0,0,0,32">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="24"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="24"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <!-- Column 1 -->
-                        <StackPanel Grid.Column="0">
-                            <!-- Supplier -->
-                            <TextBlock Text="Fournisseur *" Style="{StaticResource LabelStyle}"/>
-                            <Grid Margin="0,0,0,20">
+                            <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="44"/>
-                                </Grid.ColumnDefinitions>
-                                <ComboBox Name="FournisseurList"
-                                          Grid.Column="0"
-                                          Style="{StaticResource ModernComboBoxStyle}"
-                                          Margin="0"/>
-                                <Button Grid.Column="2" 
-                                        Name="AjouterFournisseur"
-                                        Content="+"
-                                        Style="{StaticResource IconButtonStyle}"
-                                        Click="AddSupplierButton_Click"/>
-                            </Grid>
-
-                            <!-- Code -->
-                            <TextBlock Text="Code Article *" Style="{StaticResource LabelStyle}"/>
-                            <TextBox x:Name="Code" 
-                                     MaxLength="18"
-                                     Style="{StaticResource RequiredTextBoxStyle}"
-                                     PreviewTextInput="IntegerTextBox_PreviewTextInput"
-                                     DataObject.Pasting="IntegerTextBox_Pasting"/>
-
-                            <!-- Article Name -->
-                            <TextBlock Text="Nom de l'article *" Style="{StaticResource LabelStyle}"/>
-                            <TextBox x:Name="ArticleName" 
-                                     Style="{StaticResource RequiredTextBoxStyle}"
-                                     MaxLength="100"/>
-
-                            <!-- Family -->
-                            <TextBlock Text="Famille *" Style="{StaticResource LabelStyle}"/>
-                            <Grid Margin="0,0,0,20">
-                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="44"/>
-                                </Grid.ColumnDefinitions>
-                                <ComboBox Name="FamilliesList"
-                                          Grid.Column="0"
-                                          Style="{StaticResource ModernComboBoxStyle}"
-                                          Margin="0"/>
-                                <Button Grid.Column="2" 
-                                        Name="AjouterFamille"
-                                        Content="+"
-                                        Style="{StaticResource IconButtonStyle}"
-                                        Click="AddFamillyButton_Click"/>
-                            </Grid>
-                        </StackPanel>
-
-                        <!-- Column 2 -->
-                        <StackPanel Grid.Column="2">
-                            <!-- Marque -->
-                            <TextBlock Text="Marque" Style="{StaticResource LabelStyle}"/>
-                            <TextBox x:Name="Marque" 
-                                     Style="{StaticResource ModernTextBoxStyle}"
-                                     MaxLength="100"/>
-
-                            <!-- Date -->
-                            <TextBlock Text="Date" Style="{StaticResource LabelStyle}"/>
-                            <DatePicker x:Name="DateArticle" 
-                                        Style="{StaticResource ModernDatePickerStyle}"/>
-
-                            <!-- Numero Lot -->
-                            <TextBlock Text="Numéro de Lot" Style="{StaticResource LabelStyle}"/>
-                            <TextBox x:Name="NumeroLot" 
-                                     Style="{StaticResource ModernTextBoxStyle}"
-                                     MaxLength="50"/>
-
-                            <!-- Bon Livraison -->
-                            <TextBlock Text="Bon de Livraison" Style="{StaticResource LabelStyle}"/>
-                            <TextBox x:Name="BonLivraison" 
-                                     Style="{StaticResource ModernTextBoxStyle}"
-                                     MaxLength="50"/>
-                        </StackPanel>
-
-                        <!-- Column 3 -->
-                        <StackPanel Grid.Column="4">
-                            <!-- Date Livraison -->
-                            <TextBlock Text="Date de Livraison" Style="{StaticResource LabelStyle}"/>
-                            <DatePicker x:Name="DateLivraison" 
-                                        Style="{StaticResource ModernDatePickerStyle}"/>
-
-                            <!-- Date Expiration -->
-                            <TextBlock Text="Date d'Expiration" Style="{StaticResource LabelStyle}"/>
-                            <DatePicker x:Name="DateExpiration" 
-                                        Style="{StaticResource ModernDatePickerStyle}"/>
-                            <!-- Add this in Column 3 after DateExpiration -->
-                            <TextBlock Text="Image de l'article" Style="{StaticResource LabelStyle}"/>
-                            <Grid Margin="0,0,0,20">
-                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="44"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" 
-            x:Name="ImagePreviewBorder"
-            Height="120"
-            BorderBrush="{StaticResource BorderLight}"
-            BorderThickness="1"
-            CornerRadius="10"
-            Background="#F8FAFC">
-                                    <Image x:Name="ArticleImagePreview" 
-               Stretch="Uniform"
-               Margin="4"/>
-                                </Border>
-                                <Button Grid.Column="2" 
-            Name="SelectImageButton"
-            Content="📁"
-            Style="{StaticResource IconButtonStyle}"
-            Click="SelectImageButton_Click"
-            VerticalAlignment="Top"/>
+
+                                <!-- Column 1 -->
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Fournisseur *" Style="{StaticResource LabelStyle}"/>
+                                    <Grid Margin="0,0,0,16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="44"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox Name="FournisseurList"
+                                                  Grid.Column="0"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  Margin="0"/>
+                                        <Button Grid.Column="2" 
+                                                Name="AjouterFournisseur"
+                                                Content="+"
+                                                Style="{StaticResource IconButtonStyle}"
+                                                Click="AddSupplierButton_Click"/>
+                                    </Grid>
+
+                                    <TextBlock Text="Code Article *" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="Code" 
+                                             MaxLength="18"
+                                             Style="{StaticResource RequiredTextBoxStyle}"
+                                             PreviewTextInput="IntegerTextBox_PreviewTextInput"
+                                             DataObject.Pasting="IntegerTextBox_Pasting"/>
+
+                                    <TextBlock Text="SKU" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="SKU" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             MaxLength="50"/>
+                                </StackPanel>
+
+                                <!-- Column 2 -->
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Nom de l'article *" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="ArticleName" 
+                                             Style="{StaticResource RequiredTextBoxStyle}"
+                                             MaxLength="100"/>
+
+                                    <TextBlock Text="Famille *" Style="{StaticResource LabelStyle}"/>
+                                    <Grid Margin="0,0,0,16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="44"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox Name="FamilliesList"
+                                                  Grid.Column="0"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  Margin="0"/>
+                                        <Button Grid.Column="2" 
+                                                Name="AjouterFamille"
+                                                Content="+"
+                                                Style="{StaticResource IconButtonStyle}"
+                                                Click="AddFamillyButton_Click"/>
+                                    </Grid>
+
+                                    <TextBlock Text="Marque" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="Marque" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             MaxLength="100"/>
+                                </StackPanel>
+
+                                <!-- Column 3 -->
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Fabricant" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="Manufacturer" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             MaxLength="200"/>
+
+                                    <TextBlock Text="Pays d'origine" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="CountryOfOrigin" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             MaxLength="100"/>
+
+                                    <TextBlock Text="Unité de mesure" Style="{StaticResource LabelStyle}"/>
+                                    <ComboBox x:Name="UnitOfMeasure"
+                                              Style="{StaticResource ModernComboBoxStyle}">
+                                        <ComboBoxItem Content="Pièce" IsSelected="True"/>
+                                        <ComboBoxItem Content="Kg"/>
+                                        <ComboBoxItem Content="Litre"/>
+                                        <ComboBoxItem Content="Mètre"/>
+                                        <ComboBoxItem Content="Boîte"/>
+                                        <ComboBoxItem Content="Carton"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <!-- Column 4 -->
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock Text="Image de l'article" Style="{StaticResource LabelStyle}"/>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="8"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Border Grid.Row="0"
+                                                x:Name="ImagePreviewBorder"
+                                                Height="120"
+                                                BorderBrush="{StaticResource BorderLight}"
+                                                BorderThickness="1"
+                                                CornerRadius="10"
+                                                Background="#F8FAFC">
+                                            <Image x:Name="ArticleImagePreview" 
+                                                   Stretch="Uniform"
+                                                   Margin="4"/>
+                                        </Border>
+
+                                        <Button Grid.Row="2"
+                                                Name="SelectImageButton"
+                                                Content="📁 Sélectionner une image"
+                                                Style="{StaticResource PrimaryButtonStyle}"
+                                                Height="40"
+                                                Click="SelectImageButton_Click"/>
+                                    </Grid>
+                                </StackPanel>
                             </Grid>
+
+                            <!-- Description (Full Width) -->
+                            <TextBlock Text="Description" Style="{StaticResource LabelStyle}" Margin="0,8,0,8"/>
+                            <TextBox x:Name="Description"
+                                     TextWrapping="Wrap"
+                                     AcceptsReturn="True"
+                                     Height="80"
+                                     Padding="14,12"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     VerticalContentAlignment="Top"
+                                     MaxLength="500"/>
                         </StackPanel>
-                    </Grid>
+                    </Border>
 
                     <!-- Pricing & Stock Section -->
-                    <TextBlock Text="Prix et Stock" 
-                               Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource SectionCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="💰 Prix et Stock" 
+                                       Style="{StaticResource SectionTitleStyle}"/>
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="24"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="24"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
 
-                        <!-- Column 1 -->
-                        <StackPanel Grid.Column="0">
-                            <!-- Purchase Price -->
-                            <TextBlock Text="Prix d'achat (DH) *" Style="{StaticResource LabelStyle}"/>
-                            <TextBox Name="PrixA" 
-                                     Style="{StaticResource RequiredTextBoxStyle}" 
-                                     Text="0.00" 
-                                     PreviewTextInput="DecimalTextBox_PreviewTextInput" 
-                                     MaxLength="18" 
-                                     DataObject.Pasting="DecimalTextBox_Pasting"/>
+                                <!-- Column 1 -->
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Prix d'achat (DH) *" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox Name="PrixA" 
+                                             Style="{StaticResource RequiredTextBoxStyle}" 
+                                             Text="0.00" 
+                                             PreviewTextInput="DecimalTextBox_PreviewTextInput" 
+                                             MaxLength="18" 
+                                             DataObject.Pasting="DecimalTextBox_Pasting"/>
 
-                            <!-- Initial Stock -->
-                            <TextBlock Text="Quantité initiale *" Style="{StaticResource LabelStyle}"/>
-                            <TextBox Name="Quantite" 
-                                     Style="{StaticResource RequiredTextBoxStyle}" 
-                                     Text="0" 
-                                     PreviewTextInput="IntegerTextBox_PreviewTextInput" 
-                                     MaxLength="10" 
-                                     DataObject.Pasting="IntegerTextBox_Pasting"/>
+                                    <TextBlock Text="Prix de gros (DH)" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox Name="PrixGros" 
+                                             Style="{StaticResource ModernTextBoxStyle}" 
+                                             Text="0.00" 
+                                             PreviewTextInput="DecimalTextBox_PreviewTextInput" 
+                                             MaxLength="18" 
+                                             DataObject.Pasting="DecimalTextBox_Pasting"/>
+                                </StackPanel>
 
-                            <!-- Unlimited Stock Checkbox -->
+                                <!-- Column 2 -->
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Prix de vente (DH) *" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox Name="PrixV" 
+                                             Style="{StaticResource RequiredTextBoxStyle}" 
+                                             PreviewTextInput="DecimalTextBox_PreviewTextInput" 
+                                             MaxLength="18" 
+                                             Text="0.00" 
+                                             DataObject.Pasting="DecimalTextBox_Pasting"/>
+
+                                    <TextBlock Text="Qté min pour prix de gros" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox Name="MinQuantityForGros" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             Text="0"
+                                             PreviewTextInput="IntegerTextBox_PreviewTextInput"
+                                             MaxLength="10"
+                                             DataObject.Pasting="IntegerTextBox_Pasting"/>
+                                </StackPanel>
+
+                                <!-- Column 3 -->
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Prix MP (DH) *" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox Name="PrixMP" 
+                                             Style="{StaticResource RequiredTextBoxStyle}" 
+                                             Text="0.00" 
+                                             PreviewTextInput="DecimalTextBox_PreviewTextInput" 
+                                             MaxLength="18" 
+                                             DataObject.Pasting="DecimalTextBox_Pasting"/>
+
+                                    <TextBlock Text="TVA (%)" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="TVA" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             Text="0.00"
+                                             PreviewTextInput="DecimalTextBox_PreviewTextInput"
+                                             MaxLength="5"
+                                             DataObject.Pasting="DecimalTextBox_Pasting"/>
+                                </StackPanel>
+
+                                <!-- Column 4 -->
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock Text="Quantité initiale *" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox Name="Quantite" 
+                                             Style="{StaticResource RequiredTextBoxStyle}" 
+                                             Text="0" 
+                                             PreviewTextInput="IntegerTextBox_PreviewTextInput" 
+                                             MaxLength="10" 
+                                             DataObject.Pasting="IntegerTextBox_Pasting"/>
+
+                                    <CheckBox x:Name="IsUnlimitedStock"
+                                              Content="Stock illimité"
+                                              Style="{StaticResource ModernCheckBoxStyle}"/>
+                                </StackPanel>
+                            </Grid>
                         </StackPanel>
+                    </Border>
 
-                        <!-- Column 2 -->
-                        <StackPanel Grid.Column="2">
-                            <!-- Sale Price -->
-                            <TextBlock Text="Prix de vente (DH) *" Style="{StaticResource LabelStyle}"/>
-                            <TextBox Name="PrixV" 
-                                     Style="{StaticResource RequiredTextBoxStyle}" 
-                                     PreviewTextInput="DecimalTextBox_PreviewTextInput" 
-                                     MaxLength="18" 
-                                     Text="0.00" 
-                                     DataObject.Pasting="DecimalTextBox_Pasting"/>
+                    <!-- Stock Management Section -->
+                    <Border Style="{StaticResource SectionCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="📊 Gestion de Stock" 
+                                       Style="{StaticResource SectionTitleStyle}"/>
 
-                            <!-- TVA -->
-                            <TextBlock Text="TVA (%)" Style="{StaticResource LabelStyle}"/>
-                            <TextBox x:Name="TVA" 
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Stock minimum" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="MinimumStock" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             Text="0"
+                                             PreviewTextInput="IntegerTextBox_PreviewTextInput"
+                                             MaxLength="10"
+                                             DataObject.Pasting="IntegerTextBox_Pasting"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Stock maximum" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="MaximumStock" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             Text="0"
+                                             PreviewTextInput="IntegerTextBox_PreviewTextInput"
+                                             MaxLength="10"
+                                             DataObject.Pasting="IntegerTextBox_Pasting"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Emplacement de stockage" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="StorageLocation" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             MaxLength="100"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="6">
+                                    <CheckBox x:Name="IsPerishable"
+                                              Content="Produit périssable"
+                                              Style="{StaticResource ModernCheckBoxStyle}"
+                                              Margin="0,28,0,16"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Packaging Information Section -->
+                    <Border Style="{StaticResource SectionCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="📦 Informations d'Emballage" 
+                                       Style="{StaticResource SectionTitleStyle}"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Pièces par emballage" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="PiecesPerPackage" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             Text="1"
+                                             PreviewTextInput="IntegerTextBox_PreviewTextInput"
+                                             MaxLength="10"
+                                             DataObject.Pasting="IntegerTextBox_Pasting"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Type d'emballage" Style="{StaticResource LabelStyle}"/>
+                                    <ComboBox x:Name="PackageType"
+                                              Style="{StaticResource ModernComboBoxStyle}">
+                                        <ComboBoxItem Content="Boîte" IsSelected="True"/>
+                                        <ComboBoxItem Content="Carton"/>
+                                        <ComboBoxItem Content="Sac"/>
+                                        <ComboBoxItem Content="Palette"/>
+                                        <ComboBoxItem Content="Caisse"/>
+                                        <ComboBoxItem Content="Bidon"/>
+                                        <ComboBoxItem Content="Autre"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Poids de l'emballage (Kg)" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="PackageWeight" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             Text="0.00"
+                                             PreviewTextInput="DecimalTextBox_PreviewTextInput"
+                                             MaxLength="10"
+                                             DataObject.Pasting="DecimalTextBox_Pasting"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock Text="Dimensions (ex: 30x20x15 cm)" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="PackageDimensions" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             MaxLength="50"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Dates & Lot Information Section -->
+                    <Border Style="{StaticResource SectionCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="📅 Dates et Lots" 
+                                       Style="{StaticResource SectionTitleStyle}"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Row 1 -->
+                                <StackPanel Grid.Column="0" Grid.Row="0">
+                                    <TextBlock Text="Date" Style="{StaticResource LabelStyle}"/>
+                                    <DatePicker x:Name="DateArticle" 
+                                                Style="{StaticResource ModernDatePickerStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Grid.Row="0">
+                                    <TextBlock Text="Date de livraison" Style="{StaticResource LabelStyle}"/>
+                                    <DatePicker x:Name="DateLivraison" 
+                                                Style="{StaticResource ModernDatePickerStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4" Grid.Row="0">
+                                    <TextBlock Text="Date d'expiration" Style="{StaticResource LabelStyle}"/>
+                                    <DatePicker x:Name="DateExpiration" 
+                                                Style="{StaticResource ModernDatePickerStyle}"/>
+                                </StackPanel>
+
+                                <!-- Row 2 -->
+                                <StackPanel Grid.Column="0" Grid.Row="1">
+                                    <TextBlock Text="Numéro de lot" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="NumeroLot" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             MaxLength="50"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Grid.Row="1">
+                                    <TextBlock Text="Bon de livraison" Style="{StaticResource LabelStyle}"/>
+                                    <TextBox x:Name="BonLivraison" 
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             MaxLength="50"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4" Grid.Row="1">
+                                    <TextBlock Text="Date dernier réappro." Style="{StaticResource LabelStyle}"/>
+                                    <DatePicker x:Name="LastRestockDate" 
+                                                Style="{StaticResource ModernDatePickerStyle}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Notes Section -->
+                    <Border Style="{StaticResource SectionCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="📝 Notes" 
+                                       Style="{StaticResource SectionTitleStyle}"/>
+
+                            <TextBox x:Name="Notes"
+                                     TextWrapping="Wrap"
+                                     AcceptsReturn="True"
+                                     Height="100"
+                                     Padding="14,12"
                                      Style="{StaticResource ModernTextBoxStyle}"
-                                     Text="0.00"
-                                     PreviewTextInput="DecimalTextBox_PreviewTextInput"
-                                     MaxLength="5"
-                                     DataObject.Pasting="DecimalTextBox_Pasting"/>
+                                     VerticalContentAlignment="Top"
+                                     MaxLength="1000"
+                                     Margin="0"/>
                         </StackPanel>
-
-                        <!-- Column 3 -->
-                        <StackPanel Grid.Column="4">
-                            <!-- MP Price -->
-                            <TextBlock Text="Prix MP (DH) *" Style="{StaticResource LabelStyle}"/>
-                            <TextBox Name="PrixMP" 
-                                     Style="{StaticResource RequiredTextBoxStyle}" 
-                                     Text="0.00" 
-                                     PreviewTextInput="DecimalTextBox_PreviewTextInput" 
-                                     MaxLength="18" 
-                                     DataObject.Pasting="DecimalTextBox_Pasting"/>
-                        </StackPanel>
-                    </Grid>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
 
             <!-- Footer Section -->
-            <!-- Footer Section - FIXED STRUCTURE -->
             <Border Grid.Row="2" 
-        Background="{StaticResource BackgroundLight}"
-        CornerRadius="0,0,16,16"
-        BorderBrush="{StaticResource BorderLight}"
-        BorderThickness="0,1,0,0"
-        Padding="32,24">
+                    Background="{StaticResource BackgroundLight}"
+                    CornerRadius="0,0,16,16"
+                    BorderBrush="{StaticResource BorderLight}"
+                    BorderThickness="0,1,0,0"
+                    Padding="32,24">
 
-                <!-- Container for all footer content -->
                 <Grid>
-                    <!-- Payment Buttons Container (for add mode with payment options) -->
+                    <!-- Payment Buttons Container -->
                     <StackPanel x:Name="ButtonsContainer">
-                        <!-- Payment Method Selection -->
                         <Grid Margin="0,0,0,16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="180"/>
@@ -542,19 +790,18 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Text="Méthode de Paiement:" 
-                           Grid.Column="0"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource LabelStyle}"
-                           Margin="0"/>
+                                       Grid.Column="0"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource LabelStyle}"
+                                       Margin="0"/>
 
                             <ComboBox x:Name="PaymentMethodComboBox"
-                          Grid.Column="2"
-                          Style="{StaticResource ModernComboBoxStyle}"
-                          Margin="0"
-                          SelectedIndex="0"/>
+                                      Grid.Column="2"
+                                      Style="{StaticResource ModernComboBoxStyle}"
+                                      Margin="0"
+                                      SelectedIndex="0"/>
                         </Grid>
 
-                        <!-- Payment Action Buttons -->
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -565,72 +812,48 @@
                             </Grid.ColumnDefinitions>
 
                             <Button x:Name="CashButton" 
-                        Grid.Column="0" 
-                        Style="{StaticResource PrimaryButtonStyle}" 
-                        Click="CashButton_Click">
+                                    Grid.Column="0" 
+                                    Style="{StaticResource PrimaryButtonStyle}" 
+                                    Click="CashButton_Click">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="M3 6h18v12H3V6zm2 2v8h14V8H5z" 
-                              Fill="White" 
-                              Stretch="Uniform" 
-                              Width="18" Height="18" 
-                              Margin="0,0,8,0"/>
-                                    <TextBlock Text="CASH" 
-                                   FontSize="13" 
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center"/>
+                                    <TextBlock Text="💵" FontSize="18" Margin="0,0,8,0"/>
+                                    <TextBlock Text="CASH" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
 
                             <Button x:Name="HalfButton" 
-                        Grid.Column="2" 
-                        Style="{StaticResource DangerButtonStyle}" 
-                        Click="HalfButton_Click">
+                                    Grid.Column="2" 
+                                    Style="{StaticResource DangerButtonStyle}" 
+                                    Click="HalfButton_Click">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="M4 4h16v16H4V4zm8 0v16" 
-                              Fill="White" 
-                              Stroke="White"
-                              StrokeThickness="2"
-                              Stretch="Uniform" 
-                              Width="18" Height="18" 
-                              Margin="0,0,8,0"/>
-                                    <TextBlock Text="50/50" 
-                                   FontSize="13" 
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center"/>
+                                    <TextBlock Text="⚖️" FontSize="18" Margin="0,0,8,0"/>
+                                    <TextBlock Text="50/50" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
 
                             <Button x:Name="CreditButton" 
-                        Grid.Column="4" 
-                        Style="{StaticResource SuccessButtonStyle}" 
-                        Click="CreditButton_Click">
+                                    Grid.Column="4" 
+                                    Style="{StaticResource SuccessButtonStyle}" 
+                                    Click="CreditButton_Click">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="M2 6c0-1.1.9-2 2-2h16a2 2 0 0 1 2 2v2H2V6zm0 4h20v8c0 1.1-.9 2-2 2H4a2 2 0 0 1-2-2v-8z" 
-                              Fill="White" 
-                              Stretch="Uniform" 
-                              Width="18" Height="18" 
-                              Margin="0,0,8,0"/>
-                                    <TextBlock Text="CREDIT" 
-                                   FontSize="13" 
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center"/>
+                                    <TextBlock Text="💳" FontSize="18" Margin="0,0,8,0"/>
+                                    <TextBlock Text="CREDIT" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                         </Grid>
                     </StackPanel>
 
-                    <!-- Single Action Buttons (MOVED OUTSIDE ButtonsContainer) -->
                     <Button x:Name="EnregistrerButton" 
-                Content="Enregistrer" 
-                Style="{StaticResource PrimaryButtonStyle}"
-                Click="EnregistrerButton_Click" 
-                Visibility="Collapsed"/>
+                            Content="✅ Enregistrer" 
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Click="EnregistrerButton_Click" 
+                            Visibility="Collapsed"/>
 
                     <Button x:Name="AjouterButton" 
-                Content="Ajouter" 
-                Style="{StaticResource SuccessButtonStyle}"
-                Click="AjouterButton_Click" 
-                Visibility="Collapsed"/>
+                            Content="➕ Ajouter" 
+                            Style="{StaticResource SuccessButtonStyle}"
+                            Click="AjouterButton_Click" 
+                            Visibility="Collapsed"/>
                 </Grid>
             </Border>
         </Grid>

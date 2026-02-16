@@ -752,21 +752,14 @@ namespace GestionComerce.Main.Inventory
                 return;
             }
 
-            // Open article selection window directly
+            // Open article selection window
             WManualArticleSelection selectionWindow = new WManualArticleSelection(la, lf, lfo);
+            selectionWindow.ShowDialog(); // Call ShowDialog() only ONCE
 
-            bool? selectionResult = selectionWindow.ShowDialog();
-
-            if (selectionResult == true)
+            // After window closes, check if articles were selected
+            if (selectionWindow.SelectedArticles != null && selectionWindow.SelectedArticles.Count > 0)
             {
                 List<Article> selectedArticles = selectionWindow.SelectedArticles;
-
-                if (selectedArticles == null || selectedArticles.Count == 0)
-                {
-                    MessageBox.Show("Aucun article sélectionné.",
-                        "Attention", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
 
                 // Open customization window
                 WDevisCustomization customizationWindow = new WDevisCustomization(
@@ -774,6 +767,5 @@ namespace GestionComerce.Main.Inventory
                 customizationWindow.ShowDialog();
             }
         }
-
     }
 }
